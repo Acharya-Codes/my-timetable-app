@@ -1,0 +1,3217 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#070b14" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SemSync AI" />
+  <link id="pwa-manifest-link" rel="manifest" href="" />
+  <title>SemSync AI — IIIT Sri City UG1 Scheduler</title>
+
+  <!-- Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#070b14',
+            surface: '#0f172a',
+            panel: '#131c31',
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Lucide Icons via CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #070b14;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+    body {
+      background-color: #070b14;
+      color: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    @keyframes pulseSoft {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    .animate-pulse-soft {
+      animation: pulseSoft 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    @keyframes micPulse {
+      0% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.75); }
+      70% { box-shadow: 0 0 0 12px rgba(244, 63, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }
+    }
+    .mic-listening {
+      animation: micPulse 1.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col md:flex-row overflow-x-hidden selection:bg-indigo-500/30 selection:text-indigo-200">
+
+  <!-- ==================== DESKTOP SIDEBAR (Windows / Tablet+) ==================== -->
+  <aside class="hidden md:flex md:flex-col md:w-64 lg:w-72 bg-slate-950 border-r border-slate-800/80 fixed inset-y-0 left-0 z-30">
+    <!-- Brand Header -->
+    <div class="p-5 border-b border-slate-800/80 flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-cyan-500 to-emerald-400 p-[1px] shadow-lg shadow-indigo-500/20">
+        <div class="w-full h-full bg-slate-950 rounded-[11px] flex items-center justify-center">
+          <i data-lucide="shield-check" class="w-5 h-5 text-cyan-400"></i>
+        </div>
+      </div>
+      <div>
+        <h1 class="text-base font-bold tracking-tight text-white flex items-center gap-1.5">
+          SemSync <span class="text-xs font-mono px-1.5 py-0.5 rounded-md bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">AI</span>
+        </h1>
+        <p class="text-[11px] text-slate-400 font-mono">IIIT SRICITY • UG1 SEC-1</p>
+      </div>
+    </div>
+
+    <!-- Semester Selector -->
+    <div class="p-4 border-b border-slate-800/80">
+      <label class="block text-[11px] uppercase tracking-wider font-semibold text-slate-400 mb-2">Active Semester</label>
+      <div class="flex gap-2">
+        <select id="desktop-semester-select" onchange="handleSemesterChange(this.value)" class="w-full bg-slate-900 border border-slate-700/80 text-slate-100 text-xs font-medium rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500/60">
+        </select>
+        <button onclick="openNewSemesterModal()" title="New Semester" class="shrink-0 p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-300 hover:text-white transition">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Links -->
+    <nav class="flex-1 p-3 space-y-1.5 overflow-y-auto">
+      <button onclick="switchTab('schedule')" data-nav="schedule" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+        <i data-lucide="calendar-days" class="w-4 h-4"></i>
+        <span>Timetable</span>
+      </button>
+      <button onclick="switchTab('tracks')" data-nav="tracks" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+        <i data-lucide="compass" class="w-4 h-4"></i>
+        <span>Skill Tracks</span>
+        <span class="ml-auto text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-violet-500/15 text-violet-300 border border-violet-500/30">Vectors</span>
+      </button>
+      <button onclick="switchTab('news')" data-nav="news" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+        <i data-lucide="newspaper" class="w-4 h-4"></i>
+        <span>Cyber News</span>
+        <span class="ml-auto text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">LEARN</span>
+      </button>
+      <button onclick="switchTab('exams')" data-nav="exams" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+        <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+        <span>Exams &amp; Labs</span>
+        <span class="ml-auto text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30">09–19 Dec</span>
+      </button>
+      <button onclick="switchTab('uploader')" data-nav="uploader" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+      <div class="pt-3 mt-3 border-t border-slate-800/80 space-y-2">
+        <button onclick="toggleAIDrawer(true)" class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl bg-gradient-to-r from-indigo-600/20 to-cyan-600/20 hover:from-indigo-600/30 hover:to-cyan-600/30 border border-indigo-500/40 text-indigo-200 text-sm font-semibold transition shadow-sm">
+          <span class="flex items-center gap-2.5">
+            <i data-lucide="sparkles" class="w-4 h-4 text-cyan-400"></i>
+            AI Rescheduler
+          </span>
+          <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300">ASK</span>
+        </button>
+
+        <button onclick="openAppSetupModal()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-emerald-500/40 text-slate-300 hover:text-emerald-200 text-xs font-semibold transition">
+          <span class="flex items-center gap-2.5">
+            <i data-lucide="smartphone" class="w-4 h-4 text-emerald-400"></i>
+            Install App &amp; Code
+          </span>
+          <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300">PWA</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Live Next Reading / Study Session Countdown Widget -->
+    <div class="p-4 border-t border-slate-800/80 bg-slate-900/50">
+      <div class="flex items-center justify-between text-[10px] text-slate-400 mb-1">
+        <span class="flex items-center gap-1.5 font-semibold tracking-wider uppercase text-emerald-300">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse-soft"></span>
+          <span id="sidebar-next-label">Next Reading / Study</span>
+        </span>
+        <span id="sidebar-countdown" class="font-mono text-cyan-300 font-bold text-xs">--:--:--</span>
+      </div>
+      <p id="sidebar-next-title" class="text-xs font-semibold text-slate-100 truncate">Calculating reading schedule...</p>
+      <p id="sidebar-next-meta" class="text-[11px] text-slate-400 truncate mt-0.5">--</p>
+    </div>
+  </aside>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <div class="flex-1 flex flex-col md:pl-64 lg:pl-72 min-h-screen pb-20 md:pb-6">
+
+    <!-- Top Header Bar -->
+    <header class="sticky top-0 z-20 glass-panel border-b border-slate-800/80 px-4 sm:px-6 py-3">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+
+        <!-- Left: Brand / Page Title & Live Reading Countdown -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="md:hidden w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 p-[1px] shrink-0">
+            <div class="w-full h-full bg-slate-950 rounded-[11px] flex items-center justify-center">
+              <i data-lucide="shield-check" class="w-4 h-4 text-cyan-400"></i>
+            </div>
+          </div>
+          <div class="min-w-0">
+            <h2 id="header-title" class="text-base sm:text-lg font-bold text-white tracking-tight truncate">Timetable</h2>
+            <div class="flex items-center gap-2 text-xs text-slate-400">
+              <span id="header-date" class="font-mono"></span>
+              <span class="hidden sm:inline text-slate-600">•</span>
+              <span class="hidden sm:inline-flex items-center gap-1.5 text-emerald-300 font-mono text-[11px]">
+                <i data-lucide="book-open-check" class="w-3 h-3"></i>
+                <span id="header-countdown">Next Reading / Study Session In: --</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Mobile Semester + Exam Mode Toggle + Voice + AI Assistant -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <select id="mobile-semester-select" onchange="handleSemesterChange(this.value)" class="md:hidden max-w-[108px] bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-xl px-2 py-1.5 focus:outline-none">
+          </select>
+
+          <button id="exam-mode-toggle" onclick="toggleExamMode()" class="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-2 rounded-xl border text-xs font-semibold transition cursor-pointer">
+            <span id="exam-mode-dot" class="w-2 h-2 rounded-full"></span>
+            <span class="hidden sm:inline">Exam Mode</span>
+            <span class="sm:hidden">Exams</span>
+            <span id="exam-mode-state" class="font-mono text-[10px] px-1.5 py-0.5 rounded">OFF</span>
+          </button>
+
+          <button id="header-voice-btn" onclick="openAIWithVoice()" title="Voice Reschedule (Speak schedule change)" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-rose-500/50 text-slate-200 hover:text-rose-300 text-xs font-semibold transition">
+            <i data-lucide="mic" class="w-3.5 h-3.5 text-rose-400"></i>
+            <span class="hidden lg:inline">Voice</span>
+          </button>
+
+          <button onclick="openAppSetupModal()" title="Install on Android/Windows, Backup & Source Code" class="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-emerald-500/50 text-slate-300 hover:text-emerald-300 transition">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          </button>
+
+          <button onclick="toggleAIDrawer(true)" class="flex items-center gap-1.5 sm:gap-2 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-lg shadow-indigo-600/20 transition">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">AI Assistant</span>
+            <span class="sm:hidden">AI</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Exam Mode Active Banner with Independent Throttles -->
+      <div id="exam-mode-banner" class="hidden max-w-7xl mx-auto mt-3 px-3.5 py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div class="flex items-center gap-2 text-amber-200">
+          <i data-lucide="flame" class="w-4 h-4 text-amber-400 shrink-0"></i>
+          <span><strong>Exam Mode Active (09–19 Dec 2026):</strong> Regular lectures muted. Reading &amp; Exam Prep prioritized.</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="flex items-center gap-1.5">
+            <span class="text-emerald-300/90 text-[11px] font-medium">Cybersec:</span>
+            <select id="banner-cyber-throttle" onchange="setTrackThrottle('cyber', this.value)" class="bg-slate-950/90 border border-amber-500/40 text-amber-100 text-[11px] font-medium rounded-lg px-2 py-1 focus:outline-none">
+              <option value="full">Full</option>
+              <option value="light">Light (20m)</option>
+              <option value="paused">Paused</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-violet-300/90 text-[11px] font-medium">C++ Basics:</span>
+            <select id="banner-cpp-throttle" onchange="setTrackThrottle('cpp', this.value)" class="bg-slate-950/90 border border-amber-500/40 text-amber-100 text-[11px] font-medium rounded-lg px-2 py-1 focus:outline-none">
+              <option value="full">Full</option>
+              <option value="light">Light (20m)</option>
+              <option value="paused">Paused</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Views Container -->
+    <main class="flex-1 px-4 sm:px-6 py-5 max-w-7xl w-full mx-auto space-y-6">
+
+      <!-- ==================== VIEW 1: TIMETABLE ==================== -->
+      <section id="view-schedule" class="space-y-5">
+
+        <!-- Pinned "My Gemini Notebooks" Quick-Launch Bar -->
+        <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800/90 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-300">
+                <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+              </span>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-200">My Gemini Notebooks</h3>
+              <span class="hidden sm:inline text-[11px] text-slate-500">IIIT Sri City UG1 Section 1 study sources</span>
+            </div>
+            <button onclick="openNotebooksModal()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white text-[11px] font-medium transition">
+              <i data-lucide="settings-2" class="w-3 h-3"></i>
+              Edit Links
+            </button>
+          </div>
+          <div id="notebooks-quickbar" class="flex items-center gap-2 overflow-x-auto pb-0.5"></div>
+        </div>
+
+        <!-- Active Notification Rule Pill + Controls Bar -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex p-1 rounded-xl bg-slate-900 border border-slate-800 self-start">
+              <button id="btn-view-daily" onclick="setScheduleViewMode('daily')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">Today's Timeline</button>
+              <button id="btn-view-weekly" onclick="setScheduleViewMode('weekly')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">Weekly Grid</button>
+            </div>
+            <button onclick="switchTab('reminders')" id="schedule-alert-rule-pill" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-[11px] font-medium hover:bg-emerald-500/20 transition">
+              <i data-lucide="bell-ring" class="w-3.5 h-3.5"></i>
+              <span>Alerts: Reading &amp; Study Only</span>
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="hidden xl:flex items-center gap-3 text-[11px] text-slate-400 mr-2">
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>Class (Muted)</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>Lab (Muted)</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>Reading / Exam</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>Cybersec</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-violet-400"></span>C++ Basics</span>
+            </div>
+            <button onclick="openSlotModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 text-xs font-semibold transition">
+              <i data-lucide="plus" class="w-3.5 h-3.5 text-cyan-400"></i>
+              Add Slot
+            </button>
+          </div>
+        </div>
+
+        <!-- Daily View Container -->
+        <div id="schedule-daily-container" class="space-y-4">
+          <div id="day-pills" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+          <div id="daily-stats-row" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+          <div id="daily-timeline-list" class="space-y-3"></div>
+        </div>
+
+        <!-- Weekly Grid Container -->
+        <div id="schedule-weekly-container" class="hidden">
+          <div id="weekly-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: SKILL TRACKS (C++ VECTORS + CYBERSEC BEGINNER) ==================== -->
+      <section id="view-tracks" class="hidden space-y-6">
+        <div class="p-5 rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-violet-950/30 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="text-[11px] font-mono text-cyan-400 uppercase tracking-wider">Personalized Beginner Roadmaps</span>
+            <h3 class="text-lg font-bold text-white mt-0.5">Skill Tracks — C++ Vectors Stage &amp; Cybersecurity</h3>
+            <p class="text-xs text-slate-400 mt-1 max-w-2xl">
+              Tailored to your exact stage: C++ focuses on <strong>std::vector &amp; basics</strong> (Recursion &amp; Trees stay locked for later). Clicking <strong>Schedule Next Topic</strong> adds a 60-min study block with Reading Alerts ON.
+            </p>
+          </div>
+          <div class="flex items-center gap-2 text-xs font-mono shrink-0">
+            <span id="tracks-overall-badge" class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-cyan-300">0% Active Progress</span>
+          </div>
+        </div>
+
+        <div id="skill-tracks-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-6"></div>
+      </section>
+
+      <!-- ==================== VIEW 3: EDUCATIONAL CYBER NEWS ==================== -->
+      <section id="view-news" class="hidden space-y-5">
+        <div class="p-5 rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950/25 border border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">EDUCATIONAL CYBER FEED</span>
+              <span class="text-xs text-slate-400">Curated Nov 2026 + Live RSS</span>
+            </div>
+            <h3 class="text-lg font-bold text-white">Cybersecurity News to Learn From</h3>
+            <p class="text-xs text-slate-400 max-w-2xl">
+              Hand-picked real incidents that teach foundational security concepts (Encryption, CERT-In, WAF, Path Traversal, APIs). Every article includes a beginner concept box, AI breakdown, and direct clickable source citation below.
+            </p>
+          </div>
+          <button id="btn-fetch-rss" onclick="fetchLiveCyberRSS()" class="self-start lg:self-center inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-lg shadow-emerald-600/20 transition shrink-0">
+            <i data-lucide="rss" class="w-4 h-4"></i>
+            <span>Fetch Live RSS</span>
+          </button>
+        </div>
+
+        <!-- Category Filter Chips -->
+        <div id="news-filter-bar" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+
+        <!-- News Cards Grid -->
+        <div id="cyber-news-list" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- ==================== VIEW 4: EXAMS & LABS (IIIT SRI CITY MONSOON 2026) ==================== -->
+      <section id="view-exams" class="hidden space-y-6">
+        <!-- Institution Header & Exam Mode Controls -->
+        <div class="p-5 rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-amber-950/25 border border-slate-800 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">09 DEC – 19 DEC 2026</span>
+              <span class="text-xs text-slate-400 font-medium">Theory: 09–15 Dec • Labs: 16–18 Dec</span>
+            </div>
+            <h3 class="text-lg font-bold text-white">IIIT Sri City, Chittoor — Monsoon 2026 UG1 End Semester Exam Schedule</h3>
+            <p class="text-xs text-slate-400 max-w-2xl">
+              Imported directly from your official UG1 End Exam PDF. Launch your subject Gemini Notebooks straight from each exam card and throttle Cybersecurity or C++ Basics during exam week.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-end gap-3">
+            <div class="flex flex-col gap-1">
+              <label class="text-[10px] uppercase tracking-wider font-semibold text-emerald-400">Cybersec Throttle</label>
+              <select id="exams-cyber-throttle" onchange="setTrackThrottle('cyber', this.value)" class="bg-slate-950 border border-slate-700 text-slate-200 text-xs rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500/50">
+                <option value="full">Full (Normal)</option>
+                <option value="light">Light (20 mins)</option>
+                <option value="paused">Paused</option>
+              </select>
+            </div>
+            <div class="flex flex-col gap-1">
+              <label class="text-[10px] uppercase tracking-wider font-semibold text-violet-400">C++ Basics Throttle</label>
+              <select id="exams-cpp-throttle" onchange="setTrackThrottle('cpp', this.value)" class="bg-slate-950 border border-slate-700 text-slate-200 text-xs rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500/50">
+                <option value="full">Full (Normal)</option>
+                <option value="light">Light (20 mins)</option>
+                <option value="paused">Paused</option>
+              </select>
+            </div>
+            <button onclick="openExamModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition shadow-lg shadow-amber-500/20">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              Add Exam
+            </button>
+          </div>
+        </div>
+
+        <!-- Official Campus Notice Banner -->
+        <div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/40 flex items-start gap-3 text-xs text-amber-100">
+          <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-400 shrink-0 mt-0.5"></i>
+          <div>
+            <p class="font-bold text-amber-300">Official Note (IIIT Sri City Exam Cell)</p>
+            <p class="mt-0.5 leading-relaxed">
+              Official Note: Lab examination dates &amp; timings may change for any date till <strong>19 Dec 2026</strong>. Students are expected to be on campus till <strong>19 Dec 2026</strong>.
+            </p>
+          </div>
+        </div>
+
+        <!-- Overall Exam Readiness Summary Bar -->
+        <div id="overall-exam-readiness" class="p-4 rounded-2xl bg-slate-900/85 border border-slate-800 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                <i data-lucide="list-checks" class="w-4 h-4"></i>
+              </span>
+              <div>
+                <h4 class="text-xs font-bold text-white">Overall Exam Readiness</h4>
+                <p id="overall-readiness-meta" class="text-[11px] text-slate-400">0 of 0 syllabus units completed across all 8 exams</p>
+              </div>
+            </div>
+            <span id="overall-readiness-pct" class="px-2.5 py-1 rounded-xl bg-emerald-500/15 border border-emerald-500/30 font-mono text-xs font-bold text-emerald-300">0% Ready</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-slate-950 border border-slate-800 overflow-hidden">
+            <div id="overall-readiness-bar" class="h-full bg-gradient-to-r from-amber-400 via-cyan-400 to-emerald-400 transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Theory Exams Grid -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm font-bold text-slate-200 flex items-center gap-2">
+              <i data-lucide="book-open-check" class="w-4 h-4 text-amber-400"></i>
+              End Semester Theory Exams (09 Dec – 15 Dec 2026)
+            </h4>
+            <span id="endsem-count" class="text-xs font-mono text-slate-400"></span>
+          </div>
+          <div id="endsem-exams-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+
+        <!-- Lab Exams Grid -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm font-bold text-slate-200 flex items-center gap-2">
+              <i data-lucide="cpu" class="w-4 h-4 text-cyan-400"></i>
+              Practical &amp; Lab Exams (16 Dec – 18 Dec 2026)
+            </h4>
+            <span id="labexam-count" class="text-xs font-mono text-slate-400"></span>
+          </div>
+          <div id="lab-exams-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 5: AI TIMETABLE UPLOADER ==================== -->
+      <section id="view-uploader" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 p-5 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-4">
+            <div>
+              <span class="text-[11px] font-mono text-cyan-400 uppercase tracking-wider">Gemini Vision OCR</span>
+              <h3 class="text-lg font-bold text-white mt-0.5">AI Timetable Uploader</h3>
+              <p class="text-xs text-slate-400 mt-1">
+                Upload any upcoming semester timetable image (JPG/PNG). Gemini extracts only your section &amp; subjects into an editable table.
+              </p>
+            </div>
+
+            <div class="space-y-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1">Target Semester Name</label>
+                <input id="upload-semester-name" type="text" value="Spring 2027 (Section 1)" placeholder="e.g., Spring 2027 - UG1" class="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/60" />
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-medium text-slate-300 mb-1">Section Filter</label>
+                  <input id="upload-section" type="text" value="Section 1" placeholder="e.g., Section 1" class="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/60" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-300 mb-1">Subjects Filter</label>
+                  <input id="upload-subjects" type="text" value="DSMA, DLD, OCW, CP, EE" placeholder="DSMA, DLD..." class="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/60" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1">Timetable Image (JPG / PNG)</label>
+                <div onclick="document.getElementById('timetable-file-input').click()" class="relative border-2 border-dashed border-slate-700 hover:border-cyan-500/70 rounded-2xl p-5 text-center cursor-pointer transition bg-slate-950/60">
+                  <input id="timetable-file-input" type="file" accept="image/jpeg,image/png,image/webp" class="hidden" onchange="handleTimetableFileSelect(event)" />
+                  <div id="upload-placeholder" class="space-y-2 py-3">
+                    <div class="w-11 h-11 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center mx-auto text-cyan-400">
+                      <i data-lucide="upload-cloud" class="w-5 h-5"></i>
+                    </div>
+                    <p class="text-xs font-semibold text-slate-200">Click to browse or drop timetable image</p>
+                    <p class="text-[11px] text-slate-500">Supports PNG, JPG, WEBP up to 10MB</p>
+                  </div>
+                  <div id="upload-preview-wrap" class="hidden space-y-2">
+                    <img id="upload-preview-img" src="" alt="Timetable preview" class="max-h-48 mx-auto rounded-xl border border-slate-700 object-contain" />
+                    <p id="upload-file-name" class="text-[11px] font-mono text-cyan-300 truncate"></p>
+                  </div>
+                </div>
+              </div>
+
+              <button id="btn-parse-timetable" onclick="parseTimetableWithAI()" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/20 transition disabled:opacity-50">
+                <i data-lucide="scan-search" class="w-4 h-4"></i>
+                <span>Extract Schedule with Gemini Vision</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 p-5 rounded-2xl bg-slate-900/80 border border-slate-800 flex flex-col">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h4 class="text-sm font-bold text-white">Editable Extracted Preview</h4>
+                <p class="text-[11px] text-slate-400">Verify rooms &amp; timings before saving to your semester.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="addEmptyParsedRow()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 transition">
+                  + Row
+                </button>
+                <button id="btn-save-parsed" onclick="saveParsedToSemester()" disabled class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white text-xs font-bold transition">
+                  Save to Active Semester
+                </button>
+              </div>
+            </div>
+
+            <div class="flex-1 overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/60">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-900 text-slate-400 font-mono text-[11px] uppercase border-b border-slate-800">
+                  <tr>
+                    <th class="px-3 py-2.5">Day</th>
+                    <th class="px-3 py-2.5">Start</th>
+                    <th class="px-3 py-2.5">End</th>
+                    <th class="px-3 py-2.5">Subject</th>
+                    <th class="px-3 py-2.5">Type</th>
+                    <th class="px-3 py-2.5">Room</th>
+                    <th class="px-2 py-2.5 text-right">Del</th>
+                  </tr>
+                </thead>
+                <tbody id="parsed-preview-tbody" class="divide-y divide-slate-800/70">
+                  <tr>
+                    <td colspan="7" class="px-4 py-12 text-center text-slate-500">
+                      Upload a timetable image and click <strong>Extract Schedule</strong> to preview slots here.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 6: READING ALERTS & NOTIFICATIONS ==================== -->
+      <section id="view-reminders" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-5">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                  <i data-lucide="bell-ring" class="w-4 h-4 text-emerald-400"></i>
+                  Reading &amp; Study Notification Settings
+                </h3>
+                <p class="text-xs text-slate-400 mt-1">
+                  Works on Windows desktop &amp; Android Chrome/PWA with automatic in-app toast fallback.
+                </p>
+              </div>
+              <span id="notif-permission-badge" class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold border">Checking...</span>
+            </div>
+
+            <!-- Active Alert Rule Card with Toggle -->
+            <div class="p-4 rounded-xl bg-emerald-950/30 border border-emerald-500/35 flex items-center justify-between gap-4">
+              <div class="space-y-0.5">
+                <p id="active-alert-rule-title" class="text-xs font-bold text-emerald-300">
+                  Alerts: Reading &amp; Study Time Only (Regular classes muted)
+                </p>
+                <p class="text-[11px] text-slate-300">
+                  Notifications fire only for <strong>Reading / Exam Prep</strong>, <strong>Cybersecurity</strong>, and <strong>C++ Basics</strong>. Lectures &amp; Labs stay silent.
+                </p>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                <input id="reading-only-toggle" type="checkbox" checked onchange="toggleReadingOnlyAlerts(this.checked)" class="sr-only peer" />
+                <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
+              </label>
+            </div>
+
+            <div class="space-y-4">
+              <div class="p-4 rounded-xl bg-slate-950/70 border border-slate-800 flex items-center justify-between gap-4">
+                <div>
+                  <p class="text-xs font-semibold text-slate-200">Reminder Lead Time</p>
+                  <p class="text-[11px] text-slate-400">How early should SemSync alert you before reading/study time?</p>
+                </div>
+                <select id="reminder-lead-select" onchange="updateLeadTime(this.value)" class="bg-slate-900 border border-slate-700 text-slate-100 text-xs font-mono rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-cyan-500/60">
+                  <option value="5">5 mins before</option>
+                  <option value="10">10 mins before</option>
+                  <option value="15">15 mins before</option>
+                </select>
+              </div>
+
+              <div class="flex flex-wrap gap-3">
+                <button onclick="requestNotificationPermission()" class="flex-1 min-w-[160px] py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center justify-center gap-2 transition">
+                  <i data-lucide="shield-alert" class="w-4 h-4"></i>
+                  Enable OS Notifications
+                </button>
+                <button onclick="sendTestReadingAlert()" class="flex-1 min-w-[160px] py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-2 transition shadow-lg shadow-emerald-600/20">
+                  <i data-lucide="send" class="w-4 h-4"></i>
+                  Send Test Reading Alert
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-bold text-white flex items-center gap-2">
+                <i data-lucide="timer" class="w-4 h-4 text-emerald-400"></i>
+                <span id="reminders-tracker-heading">Next Reading / Study Session In</span>
+              </h3>
+              <span id="reminders-countdown-big" class="font-mono text-lg font-bold text-emerald-400">--:--:--</span>
+            </div>
+
+            <div id="reminders-next-card" class="p-4 rounded-xl bg-gradient-to-r from-emerald-950/50 to-slate-950 border border-emerald-500/30">
+              <p class="text-xs text-slate-400">Loading next reading session...</p>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Today's Reading Alert Queue</h4>
+                <span id="muted-classes-count" class="text-[11px] font-mono text-slate-500"></span>
+              </div>
+              <div id="reminders-queue-list" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== MOBILE BOTTOM NAV (Android) ==================== -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 glass-panel border-t border-slate-800/90 px-1 py-1.5 grid grid-cols-6 gap-0.5">
+    <button onclick="switchTab('schedule')" data-mobile-nav="schedule" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1 rounded-xl text-[10px] font-medium transition">
+      <i data-lucide="calendar-days" class="w-4 h-4"></i>
+      <span>Schedule</span>
+    </button>
+    <button onclick="switchTab('tracks')" data-mobile-nav="tracks" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1 rounded-xl text-[10px] font-medium transition">
+      <i data-lucide="compass" class="w-4 h-4"></i>
+      <span>Tracks</span>
+    </button>
+    <button onclick="switchTab('news')" data-mobile-nav="news" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1 rounded-xl text-[10px] font-medium transition">
+      <i data-lucide="newspaper" class="w-4 h-4"></i>
+      <span>News</span>
+    </button>
+    <button onclick="switchTab('exams')" data-mobile-nav="exams" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1 rounded-xl text-[10px] font-medium transition">
+      <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+      <span>Exams</span>
+    </button>
+    <button onclick="switchTab('uploader')" data-mobile-nav="uploader" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1 rounded-xl text-[10px] font-medium transition">
+      <i data-lucide="scan-line" class="w-4 h-4"></i>
+      <span>Upload</span>
+    </button>
+    <button onclick="switchTab('reminders')" data-mobile-nav="reminders" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1 rounded-xl text-[10px] font-medium transition">
+      <i data-lucide="bell-ring" class="w-4 h-4"></i>
+      <span>Alerts</span>
+    </button>
+  </nav>
+
+  <!-- ==================== AI RESCHEDULER SLIDE-OVER DRAWER ==================== -->
+  <div id="ai-drawer-backdrop" onclick="toggleAIDrawer(false)" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-40 transition-opacity"></div>
+  <aside id="ai-drawer" class="fixed inset-y-0 right-0 w-full sm:w-[420px] bg-slate-950 border-l border-slate-800 z-50 transform translate-x-full transition-transform duration-300 flex flex-col shadow-2xl">
+    <div class="p-4 border-b border-slate-800 flex items-center justify-between bg-slate-900/70">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-indigo-500/20 border border-indigo-500/40 flex items-center justify-center text-cyan-400">
+          <i data-lucide="bot" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 class="text-sm font-bold text-white">AI Rescheduler</h3>
+          <p class="text-[11px] text-slate-400 font-mono">Auto-shifts Reading, Cybersec &amp; C++ blocks</p>
+        </div>
+      </div>
+      <button onclick="toggleAIDrawer(false)" class="p-2 rounded-xl hover:bg-slate-800 text-slate-400 hover:text-white transition">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <div id="ai-chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+
+    <div class="px-4 py-2.5 border-t border-slate-800/80 bg-slate-900/40 space-y-2">
+      <div class="flex items-center justify-between gap-2">
+        <p class="text-[10px] font-mono uppercase tracking-wider text-slate-500">One-click test commands</p>
+        <label class="flex items-center gap-1.5 cursor-pointer select-none text-[11px] text-slate-300">
+          <input id="voice-autosend-checkbox" type="checkbox" checked onchange="toggleVoiceAutoSend(this.checked)" class="w-3.5 h-3.5 rounded accent-rose-500 cursor-pointer" />
+          <span>Auto-send on stop</span>
+        </label>
+      </div>
+      <div class="flex flex-wrap gap-1.5">
+        <button onclick="useQuickPrompt('Shift my DLD class on Monday from 11:00 to 16:00')" class="text-[11px] px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-cyan-300 transition text-left">
+          Shift Mon DLD 11:00 → 16:00
+        </button>
+        <button onclick="useQuickPrompt('Add an extra DSMA class tomorrow at 15:00')" class="text-[11px] px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-indigo-300 transition text-left">
+          + Extra DSMA tomorrow 15:00
+        </button>
+        <button onclick="useQuickPrompt('Move my C++ Vectors reading block to 19:00')" class="text-[11px] px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-violet-300 transition text-left">
+          Move C++ Vectors → 19:00
+        </button>
+      </div>
+    </div>
+
+    <!-- Live Voice Listening Status Pill -->
+    <div id="voice-status-bar" class="hidden px-4 py-2 bg-rose-950/50 border-t border-rose-500/40 flex items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2 text-rose-200 font-medium min-w-0">
+        <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping shrink-0"></span>
+        <span id="voice-status-text" class="truncate">Listening... speak your schedule change</span>
+      </div>
+      <button type="button" onclick="stopVoiceListening()" class="text-[10px] font-mono px-2 py-0.5 rounded bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-200 shrink-0">
+        Stop
+      </button>
+    </div>
+
+    <form onsubmit="handleAIChatSubmit(event)" class="p-3.5 border-t border-slate-800 bg-slate-950 flex items-center gap-2">
+      <button id="ai-mic-btn" type="button" onclick="toggleVoiceListening()" title="Speak your schedule change (en-IN)" class="p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/90 text-slate-300 hover:text-rose-400 transition shrink-0">
+        <i data-lucide="mic" class="w-4 h-4"></i>
+      </button>
+      <input id="ai-chat-input" type="text" placeholder="Type or tap mic: Shift DLD Monday to 4 PM..." class="flex-1 bg-slate-900 border border-slate-700/90 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/60" autocomplete="off" />
+      <button id="ai-send-btn" type="submit" class="p-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white transition disabled:opacity-50 shrink-0">
+        <i data-lucide="send" class="w-4 h-4"></i>
+      </button>
+    </form>
+  </aside>
+
+  <!-- ==================== MODAL: EDIT GEMINI NOTEBOOKS ==================== -->
+  <div id="notebooks-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold text-white">Manage Gemini Notebook Links</h3>
+          <p class="text-[11px] text-slate-400">Update URLs or add new subjects for upcoming semesters.</p>
+        </div>
+        <button onclick="closeModal('notebooks-modal')" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="notebooks-editor-list" class="p-5 space-y-2.5 overflow-y-auto flex-1 text-xs"></div>
+      <div class="px-5 py-3.5 border-t border-slate-800 bg-slate-950/60 flex items-center justify-between gap-2">
+        <button onclick="addNotebookEditorRow()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 text-xs font-semibold transition">
+          + Add Subject Notebook
+        </button>
+        <div class="flex items-center gap-2">
+          <button onclick="closeModal('notebooks-modal')" class="px-3.5 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs">Cancel</button>
+          <button onclick="saveNotebooksEditor()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">Save Links</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD / EDIT SCHEDULE SLOT ==================== -->
+  <div id="slot-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <h3 id="slot-modal-title" class="text-sm font-bold text-white">Add Schedule Slot</h3>
+        <button onclick="closeModal('slot-modal')" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="slot-form" onsubmit="saveSlotForm(event)" class="p-5 space-y-3.5 text-xs">
+        <input type="hidden" id="slot-id" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-400 mb-1">Subject / Track</label>
+            <input id="slot-subject" required type="text" placeholder="e.g. DLD, C++ Basics" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Category</label>
+            <select id="slot-category" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="Reading / Exam Prep">Reading / Exam Prep (Alerts ON)</option>
+              <option value="Cybersecurity">Cybersecurity (Alerts ON)</option>
+              <option value="C++ Basics">C++ Basics (Alerts ON)</option>
+              <option value="Core Class">Core Class (Muted)</option>
+              <option value="Lab">Lab (Muted)</option>
+              <option value="Tutorial">Tutorial (Muted)</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">Title / Topic</label>
+          <input id="slot-title" required type="text" placeholder="e.g. std::vector Practice" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-slate-400 mb-1">Day</label>
+            <select id="slot-day" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-white">
+              <option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Start</label>
+            <input id="slot-start" required type="time" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-white font-mono" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">End</label>
+            <input id="slot-end" required type="time" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-white font-mono" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-400 mb-1">Room / Location</label>
+            <input id="slot-room" type="text" placeholder="e.g. Study Desk / G09" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+          </div>
+          <div class="flex items-end pb-1.5">
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+              <input id="slot-flexible" type="checkbox" class="w-4 h-4 rounded accent-emerald-500" />
+              <span class="text-slate-300">Flexible (AI can shift)</span>
+            </label>
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-3 border-t border-slate-800">
+          <button type="button" id="btn-delete-slot" onclick="deleteCurrentSlot()" class="hidden px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 font-semibold transition">Delete</button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="closeModal('slot-modal')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold">Save Slot</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+  <!-- ==================== MODAL: INSTALL APP, BACKUP & SOURCE CODE ==================== -->
+  <div id="app-setup-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-xl rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between bg-slate-950/60">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/35 flex items-center justify-center text-emerald-400">
+            <i data-lucide="smartphone" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-white">Mobile &amp; Desktop App Setup</h3>
+            <p class="text-[11px] text-slate-400">Install on Android / Windows, edit source code, or sync backups</p>
+          </div>
+        </div>
+        <button onclick="closeModal('app-setup-modal')" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 overflow-y-auto text-xs">
+        <!-- 1. Install PWA -->
+        <div class="p-4 rounded-xl bg-emerald-950/25 border border-emerald-500/30 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="font-bold text-emerald-300 flex items-center gap-1.5">
+              <i data-lucide="monitor-smartphone" class="w-4 h-4"></i>
+              Install as Native App (Android &amp; Windows)
+            </h4>
+            <button id="btn-pwa-install" onclick="triggerPWAInstall()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] transition">
+              Install App
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-300 leading-relaxed">
+            Host your downloaded <code class="font-mono text-cyan-300">index.html</code> for free on <strong>GitHub Pages</strong> or <strong>Vercel</strong> (HTTPS), then:
+          </p>
+          <ul class="text-[11px] text-slate-400 space-y-1 list-disc pl-4">
+            <li><strong>Android (Chrome):</strong> Tap the <strong>⋮</strong> menu → <strong>Add to Home screen / Install app</strong>.</li>
+            <li><strong>Windows (Edge / Chrome):</strong> Click the <strong>Install icon</strong> in the address bar (or <strong>⋮ → Apps → Install SemSync AI</strong>).</li>
+          </ul>
+        </div>
+
+        <!-- 2. Download Editable Source Code -->
+        <div class="p-4 rounded-xl bg-slate-950/80 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h4 class="font-bold text-white">Editable Single-File Source Code</h4>
+            <p class="text-[11px] text-slate-400 mt-0.5">Download the complete <code class="font-mono text-indigo-300">index.html</code> to edit anytime in VS Code.</p>
+          </div>
+          <button onclick="downloadEditableSource()" class="shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold transition">
+            <i data-lucide="code-2" class="w-4 h-4"></i>
+            Download index.html
+          </button>
+        </div>
+
+        <!-- 3. Standalone Gemini API Key -->
+        <div class="p-4 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2">
+          <h4 class="font-bold text-white">Gemini API Key (For Standalone / Hosted Use)</h4>
+          <p class="text-[11px] text-slate-400">
+            Stored only in your device's <code class="font-mono">localStorage</code>. Add your free key from Google AI Studio when running outside this preview.
+          </p>
+          <div class="flex gap-2">
+            <input id="custom-gemini-key-input" type="password" placeholder="AIzaSy..." class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white font-mono focus:outline-none focus:ring-2 focus:ring-cyan-500/60" />
+            <button onclick="saveCustomApiKey()" class="px-3.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold transition">Save Key</button>
+          </div>
+        </div>
+
+        <!-- 4. Sync / Backup JSON between Windows & Android -->
+        <div class="p-4 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2.5">
+          <div>
+            <h4 class="font-bold text-white">Transfer Data (Windows ↔ Android)</h4>
+            <p class="text-[11px] text-slate-400 mt-0.5">Export your timetable, 6-unit checklists, and notebook links as JSON to restore on your other device.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="exportBackupJSON()" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold transition">
+              <i data-lucide="download" class="w-3.5 h-3.5 text-cyan-400"></i>
+              Export Backup (.json)
+            </button>
+            <button onclick="document.getElementById('import-json-input').click()" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold transition">
+              <i data-lucide="upload" class="w-3.5 h-3.5 text-amber-400"></i>
+              Import Backup (.json)
+            </button>
+            <input id="import-json-input" type="file" accept="application/json" class="hidden" onchange="importBackupJSON(event)" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST CONTAINER ==================== -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[60] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS, DEFAULT DATA & STATE MANAGEMENT
+    // =========================================================================
+    const STORAGE_KEY = 'semsync_ai_state_v4';
+    const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const READING_CATEGORIES = ['Reading / Exam Prep', 'Cybersecurity', 'C++ Basics'];
+    const NEWS_CATEGORIES = ['All', 'CERT-In India', 'Breach & Encryption', 'Cloud & API Security', 'Vulnerabilities', 'Cloud Security', 'Web & Browser Safety'];
+    const apiKey = ""; // Runtime injects API key automatically
+
+    /**
+     * Exact 5 Gemini Notebooks linked to the user's UG1 Section 1 subjects.
+     */
+    const DEFAULT_NOTEBOOKS = [
+      { code: 'DSMA', emoji: '🔣', sources: 64, url: 'https://notebooklm.google.com/notebook/1483337d-617c-42f2-b365-9b5ed5a72084' },
+      { code: 'DLD',  emoji: '💻', sources: 30, url: 'https://notebooklm.google.com/notebook/32b5152d-8cae-4cf8-91c9-7a7a6b676a3e' },
+      { code: 'OCW',  emoji: '🧮', sources: 32, url: 'https://gemini.google.com/notebook/ea8297df-6486-44e5-b38b-62d8bee52116' },
+      { code: 'CP',   emoji: '💻', sources: 15, url: 'https://notebooklm.google.com/notebook/02fe67c2-57a3-4d9c-a1f4-282b5a290d5e' },
+      { code: 'EE',   emoji: '🏫', sources: 6,  url: 'https://gemini.google.com/notebook/6cca96c5-7705-4a92-adb7-05e29520a495' }
+    ];
+
+    /**
+     * 6 Real, Educational November 2026 Cybersecurity Stories with Clickable Source Citations.
+     */
+    const DEFAULT_NEWS = [
+      {
+        id: 'news-1',
+        title: '1Password GitHub Account Breach: Why Vault Passwords Stayed Safe',
+        source: 'The Hacker News',
+        date: 'Nov 26, 2026',
+        category: 'Breach & Encryption',
+        url: 'https://thehackernews.com/2026/11/1password-hacked-customer-data-and.html',
+        summary: 'Attackers gained access to an employee GitHub account and copied internal source code repositories, yet customer password vaults remained completely protected.',
+        takeaway: 'Teaches Zero-Knowledge / End-to-End Encryption — even when an attacker stole source code via an employee\'s GitHub account, customer vault passwords remained unreadable because only the user holds the decryption key.'
+      },
+      {
+        id: 'news-2',
+        title: 'CERT-In Critical Advisory (CIAD-2026-0062): AI-Driven Attacks & Payment Workflow Abuse',
+        source: 'CERT-In (Govt. of India)',
+        date: 'Nov 20, 2026',
+        category: 'CERT-In India',
+        url: 'https://www.cert-in.org.in/s2cMainServlet?pageid=PUBVLNOTES02&VLCODE=CIAD-2026-0062',
+        summary: 'India\'s national cyber emergency team issued a critical warning highlighting AI-assisted offensive tooling and social-engineering abuse of trusted payment approval flows.',
+        takeaway: 'Teaches what CERT-In does in India, the 6-hour cyber incident reporting rule, helpline 1930 (cybercrime.gov.in), and how attackers abuse trusted approval workflows.'
+      },
+      {
+        id: 'news-3',
+        title: 'Radware Discloses Breach After Internal Cloud WAF API Left Unauthenticated',
+        source: 'BleepingComputer',
+        date: 'Nov 24, 2026',
+        category: 'Cloud & API Security',
+        url: 'https://www.bleepingcomputer.com/news/security/radware-discloses-breach-exposing-customer-cloud-access-keys/',
+        summary: 'Security vendor Radware confirmed that an internal cloud Web Application Firewall API endpoint was accidentally left reachable without login checks, exposing cloud storage keys.',
+        takeaway: 'Teaches Broken Access Control & WAF (Web Application Firewall) — exposing an internal API to the public internet without authentication let attackers grab cloud storage keys.'
+      },
+      {
+        id: 'news-4',
+        title: 'CISA Adds 10 Actively Exploited Bugs (Path Traversal, Command Injection & Weak Auth)',
+        source: 'CISA.gov',
+        date: 'Nov 25, 2026',
+        category: 'Vulnerabilities',
+        url: 'https://www.cisa.gov/news-events/alerts/2026/11/25/cisa-adds-10-known-exploited-vulnerabilities-catalog',
+        summary: 'The U.S. cybersecurity agency added 10 actively abused software flaws to its mandatory patching catalog, spanning several classic web and server vulnerability classes.',
+        takeaway: 'Real-world examples of classic beginner vulnerability terms — Path Traversal, OS Command Injection, XML Injection, and what a CVE / KEV Catalog is.'
+      },
+      {
+        id: 'news-5',
+        title: 'Microsoft Azure API Management Flaw Exploited to Steal API Credentials',
+        source: 'BleepingComputer',
+        date: 'Nov 24, 2026',
+        category: 'Cloud Security',
+        url: 'https://www.bleepingcomputer.com/news/security/microsoft-azure-flaw-exploited-to-steal-customers-api-credentials/',
+        summary: 'Threat actors exploited a flaw in cloud API gateway runtimes to extract secret authentication tokens used by backend microservices.',
+        takeaway: 'Teaches API Credentials & Patch Management — how cloud services use secret tokens to talk to each other and why updating server runtimes closes attack paths.'
+      },
+      {
+        id: 'news-6',
+        title: 'ThreatsDay: 10M NGINX Services at Risk, 250+ Malicious Browser Extensions & Todoist Breach',
+        source: 'The Hacker News',
+        date: 'Nov 26, 2026',
+        category: 'Web & Browser Safety',
+        url: 'https://thehackernews.com/2026/11/threatsday-250-rogue-extensions-10m.html',
+        summary: 'Weekly security roundup covering millions of misconfigured NGINX web servers, over 250 data-stealing browser add-ons, and a credential-driven SaaS breach.',
+        takeaway: 'Teaches Browser Extension Permissions, what NGINX web servers do, and why stolen employee credentials are a top entry point for cloud breaches.'
+      }
+    ];
+
+    /**
+     * Personalized Beginner Skill Tracks:
+     * 1) C++ & DSA Track tailored strictly to the Vectors stage (Recursion & advanced topics locked).
+     * 2) Cybersecurity Track for a complete beginner.
+     */
+    const DEFAULT_TRACKS = {
+      cpp: {
+        id: 'cpp',
+        name: 'C++ & DSA Track (For DSA Only — Currently on Vectors)',
+        subtitle: 'Learning C++ strictly for DSA (separate from C in your CP course). Focused on std::vector, loops, and basic searching/sorting; Recursion stays locked for later.',
+        category: 'C++ Basics',
+        accent: 'violet',
+        futureUnlocked: false,
+        phases: [
+          {
+            id: 'cpp-done',
+            title: 'Completed Basics',
+            badge: 'Foundation Done',
+            locked: false,
+            topics: [
+              { id: 'cp-b1', label: 'Variables, Loops & Conditionals', done: true },
+              { id: 'cp-b2', label: 'Functions & Scope', done: true },
+              { id: 'cp-b3', label: 'Static 1D Arrays', done: true }
+            ]
+          },
+          {
+            id: 'cpp-active',
+            title: 'Active Stage — Vectors & Core STL',
+            badge: 'Current Stage',
+            locked: false,
+            topics: [
+              { id: 'cp-v1', label: 'std::vector Basics (push_back, pop_back, size, indexing)', done: false },
+              { id: 'cp-v2', label: 'Iterating Vectors (index loops & range-based for loops)', done: false },
+              { id: 'cp-v3', label: '2D Vectors (vector<vector<int>>) & Grid Basics', done: false },
+              { id: 'cp-v4', label: 'Strings & std::pair Basics', done: false },
+              { id: 'cp-v5', label: 'Linear & Binary Search on Vectors', done: false },
+              { id: 'cp-v6', label: 'Sorting with std::sort & Intro to Time Complexity', done: false }
+            ]
+          },
+          {
+            id: 'cpp-future',
+            title: 'Coming Later — Not Scheduled Yet',
+            badge: 'Locked',
+            locked: true,
+            topics: [
+              { id: 'cp-f1', label: 'Recursion & Backtracking (coming later)', done: false },
+              { id: 'cp-f2', label: 'Linked Lists, Stacks & Queues (coming later)', done: false },
+              { id: 'cp-f3', label: 'Trees, Graphs & Dynamic Programming (coming later)', done: false }
+            ]
+          }
+        ]
+      },
+      cyber: {
+        id: 'cyber',
+        name: 'Cybersecurity Track (Complete Beginner)',
+        subtitle: 'Step-by-step zero-to-one fundamentals: how networks, Linux, web apps, and encryption actually work.',
+        category: 'Cybersecurity',
+        accent: 'emerald',
+        futureUnlocked: true,
+        phases: [
+          {
+            id: 'cy-core',
+            title: 'Active Stage — Security Foundations',
+            badge: 'Current Stage',
+            locked: false,
+            topics: [
+              { id: 'cy-1', label: 'Networking Basics (IP, DNS, HTTP/HTTPS, Ports)', done: false },
+              { id: 'cy-2', label: 'Linux Command Line Essentials', done: false },
+              { id: 'cy-3', label: 'How Web Apps & APIs Work', done: false },
+              { id: 'cy-4', label: 'Password Security, Hashing & Encryption Basics', done: false },
+              { id: 'cy-5', label: 'Phishing, Social Engineering & Safe Browsing', done: false },
+              { id: 'cy-6', label: 'OWASP Top 10 Intro (Injection, Broken Access Control, Path Traversal)', done: false }
+            ]
+          }
+        ]
+      }
+    };
+
+    /**
+     * Tailored 6-Unit Syllabus Checklists for IIIT Sri City Monsoon 2026 UG1 Exams.
+     * Note: CP (Computer Programming) is strictly C only; C++ is kept exclusively in the DSA Skill Track.
+     */
+    const DEFAULT_EXAM_CHECKLISTS = {
+      'ex-1': [
+        'Unit 1: Computer Hardware & System Architecture',
+        'Unit 2: Operating Systems & Linux Shell Basics',
+        'Unit 3: Networking & Internet Fundamentals',
+        'Unit 4: Web Basics, HTML & Productivity Tools',
+        'Unit 5: Git, Version Control & Documentation',
+        'Unit 6: System Troubleshooting, Security & Lab Review'
+      ],
+      'ex-2': [
+        'Unit 1: Reading Comprehension & Vocabulary',
+        'Unit 2: Applied Grammar & Sentence Structure',
+        'Unit 3: Technical & Formal Writing Formats',
+        'Unit 4: Listening, Speaking & Presentation Skills',
+        'Unit 5: Ethics in Everyday Life — Core Frameworks',
+        'Unit 6: Real-World Ethical Case Studies & Essays'
+      ],
+      'ex-3': [
+        'Unit 1: Introduction to Value Education & Self-Exploration',
+        'Unit 2: Understanding Harmony in the Human Being',
+        'Unit 3: Understanding Harmony in the Family',
+        'Unit 4: Understanding Harmony in Society',
+        'Unit 5: Understanding Harmony in Nature & Existence',
+        'Unit 6: Professional Ethics & Holistic Human Conduct'
+      ],
+      'ex-4': [
+        'Unit 1: C Fundamentals, Data Types & Operators',
+        'Unit 2: Control Flow, Loops & Functions in C',
+        'Unit 3: 1D/2D Arrays & C Strings (string.h)',
+        'Unit 4: Pointers & Dynamic Memory (malloc/calloc/free)',
+        'Unit 5: Structures, Unions & Typedef in C',
+        'Unit 6: File Handling (fopen/fread/fwrite) & Preprocessor'
+      ],
+      'ex-5': [
+        'Unit 1: Number Systems, Codes & Binary Arithmetic',
+        'Unit 2: Boolean Algebra & Logic Gates',
+        'Unit 3: K-Maps & Gate-Level Minimization',
+        'Unit 4: Combinational Circuits (Adders, Mux, Decoders)',
+        'Unit 5: Latches, Flip-Flops & Sequential Logic',
+        'Unit 6: Registers, Counters & State Machines (FSM)'
+      ],
+      'ex-6': [
+        'Unit 1: Propositional & Predicate Logic, Proofs',
+        'Unit 2: Sets, Relations & Functions',
+        'Unit 3: Combinatorics & Recurrence Relations',
+        'Unit 4: Graph Theory & Trees',
+        'Unit 5: Matrices, Linear Systems & Rank',
+        'Unit 6: Vector Spaces, Eigenvalues & Diagonalization'
+      ],
+      'ex-7': [
+        'Logic Gates & IC Verification',
+        'Combinational Circuits (Adder / Mux / Decoder)',
+        'Sequential Circuits (Flip-Flops / Counters)',
+        'Verilog / Breadboard Practical Viva Prep'
+      ],
+      'ex-8': [
+        'C Loops, Pattern & Menu-Driven Programs',
+        '1D/2D Arrays & C String Manipulation',
+        'C Pointers, Functions & Dynamic Memory Dry Runs',
+        'C Structures & File Handling Practical Viva Prep'
+      ]
+    };
+
+    function buildChecklistItems(examId, labels) {
+      return (labels || []).map((label, idx) => ({
+        id: `${examId}-t${idx + 1}`,
+        label,
+        done: false,
+        custom: false
+      }));
+    }
+
+    /**
+     * Exact IIIT Sri City, Chittoor — Monsoon 2026 UG1 End Semester Exam Schedule.
+     */
+    const DEFAULT_EXAMS = [
+      { id: 'ex-1', subject: 'OCW', fullName: 'Overview of Computer Workshop', type: 'End Sem', date: '2026-12-09', startTime: '10:00', endTime: '13:00', room: 'IIIT Sri City Exam Hall', syllabus: 'Theory End Sem Exam — Revise OCW Gemini Notebook (32 sources)', checklist: buildChecklistItems('ex-1', DEFAULT_EXAM_CHECKLISTS['ex-1']) },
+      { id: 'ex-2', subject: 'EE', fullName: 'Essential English / Ethics in Everyday Life', type: 'End Sem', date: '2026-12-10', startTime: '10:00', endTime: '11:30', room: 'IIIT Sri City Exam Hall', syllabus: 'Theory End Sem Exam (1.5 hrs) — Revise EE Gemini Notebook (6 sources)', checklist: buildChecklistItems('ex-2', DEFAULT_EXAM_CHECKLISTS['ex-2']) },
+      { id: 'ex-3', subject: 'FHVE', fullName: 'Foundations in Human Values and Ethics', type: 'End Sem', date: '2026-12-11', startTime: '10:00', endTime: '11:30', room: 'IIIT Sri City Exam Hall', syllabus: 'Theory End Sem Exam (1.5 hrs) — Human Values & Ethics core readings', checklist: buildChecklistItems('ex-3', DEFAULT_EXAM_CHECKLISTS['ex-3']) },
+      { id: 'ex-4', subject: 'CP', fullName: 'Computer Programming (C Only)', type: 'End Sem', date: '2026-12-12', startTime: '10:00', endTime: '13:00', room: 'IIIT Sri City Exam Hall', syllabus: 'Theory End Sem Exam (C Language Only) — Revise CP Gemini Notebook (15 sources)', checklist: buildChecklistItems('ex-4', DEFAULT_EXAM_CHECKLISTS['ex-4']) },
+      { id: 'ex-5', subject: 'DLD', fullName: 'Digital Logic Design', type: 'End Sem', date: '2026-12-14', startTime: '10:00', endTime: '13:00', room: 'IIIT Sri City Exam Hall', syllabus: 'Theory End Sem Exam — Revise DLD Gemini Notebook (30 sources)', checklist: buildChecklistItems('ex-5', DEFAULT_EXAM_CHECKLISTS['ex-5']) },
+      { id: 'ex-6', subject: 'DSMA', fullName: 'Discrete Structures and Matrix Algebra', type: 'End Sem', date: '2026-12-15', startTime: '10:00', endTime: '13:00', room: 'IIIT Sri City Exam Hall', syllabus: 'Theory End Sem Exam — Revise DSMA Gemini Notebook (64 sources)', checklist: buildChecklistItems('ex-6', DEFAULT_EXAM_CHECKLISTS['ex-6']) },
+      { id: 'ex-7', subject: 'DLD Lab Exam', fullName: 'Digital Logic Design (Practical Lab Exam)', type: 'Lab Exam', date: '2026-12-16', startTime: '', endTime: '', room: 'Timings TBA (Valid till 19 Dec)', syllabus: 'Practical circuit implementation & viva — check DLD Notebook', checklist: buildChecklistItems('ex-7', DEFAULT_EXAM_CHECKLISTS['ex-7']) },
+      { id: 'ex-8', subject: 'CP Lab Exam', fullName: 'Computer Programming in C (Practical Lab Exam)', type: 'Lab Exam', date: '2026-12-18', startTime: '', endTime: '', room: 'Timings TBA (Valid till 19 Dec)', syllabus: 'Live C programming test & viva — check CP Notebook', checklist: buildChecklistItems('ex-8', DEFAULT_EXAM_CHECKLISTS['ex-8']) }
+    ];
+
+    /**
+     * Default IIIT Sri City UG1 Section 1 Timetable (Monsoon 2026) + Reading / Study Blocks.
+     */
+    const DEFAULT_SLOTS = [
+      // Monday
+      { id: 's-m1', day: 'Monday', startTime: '08:45', endTime: '10:45', subject: 'OCW', title: 'OCW1 Lab', category: 'Lab', room: '103', flexible: false },
+      { id: 's-m2', day: 'Monday', startTime: '11:00', endTime: '12:00', subject: 'DLD', title: 'DLD1 Lecture', category: 'Core Class', room: 'G09', flexible: false },
+      { id: 's-m3', day: 'Monday', startTime: '14:15', endTime: '15:15', subject: 'CP', title: 'CP1 Lecture', category: 'Core Class', room: 'G08', flexible: false },
+      { id: 's-m4', day: 'Monday', startTime: '16:30', endTime: '17:30', subject: 'C++ Basics', title: 'std::vector Basics & Push/Pop Drills', category: 'C++ Basics', room: 'Study Desk', flexible: true },
+      { id: 's-m5', day: 'Monday', startTime: '19:00', endTime: '20:00', subject: 'Cybersecurity', title: 'Networking Basics (IP, DNS, HTTP)', category: 'Cybersecurity', room: 'Study Desk', flexible: true },
+      { id: 's-m6', day: 'Monday', startTime: '21:00', endTime: '22:00', subject: 'DSMA', title: 'DSMA Exam Prep Reading', category: 'Reading / Exam Prep', room: 'Study Desk', flexible: true },
+
+      // Tuesday
+      { id: 's-t1', day: 'Tuesday', startTime: '08:45', endTime: '10:45', subject: 'DLD', title: 'DLD1 Lab', category: 'Lab', room: '114/102', flexible: false },
+      { id: 's-t2', day: 'Tuesday', startTime: '14:15', endTime: '15:15', subject: 'DLD', title: 'DLD1 Lecture', category: 'Core Class', room: 'B03', flexible: false },
+      { id: 's-t3', day: 'Tuesday', startTime: '15:15', endTime: '16:15', subject: 'DSMA', title: 'DSMA1 Lecture', category: 'Core Class', room: 'G08', flexible: false },
+      { id: 's-t4', day: 'Tuesday', startTime: '16:30', endTime: '17:30', subject: 'CP', title: 'CP1 Lecture', category: 'Core Class', room: 'G06', flexible: false },
+      { id: 's-t5', day: 'Tuesday', startTime: '18:30', endTime: '19:30', subject: 'C++ Basics', title: 'Iterating Vectors & Range-Based Loops', category: 'C++ Basics', room: 'Study Desk', flexible: true },
+      { id: 's-t6', day: 'Tuesday', startTime: '21:00', endTime: '22:00', subject: 'DLD', title: 'DLD K-Maps & Circuits Revision', category: 'Reading / Exam Prep', room: 'Study Desk', flexible: true },
+
+      // Wednesday
+      { id: 's-w1', day: 'Wednesday', startTime: '08:45', endTime: '10:45', subject: 'CP', title: 'CP1 Lab', category: 'Lab', room: '103', flexible: false },
+      { id: 's-w2', day: 'Wednesday', startTime: '11:00', endTime: '12:00', subject: 'OCW', title: 'OCW1 Lecture', category: 'Core Class', room: 'G09', flexible: false },
+      { id: 's-w3', day: 'Wednesday', startTime: '15:15', endTime: '16:15', subject: 'DSMA', title: 'DSMA1 Lecture', category: 'Core Class', room: 'G05', flexible: false },
+      { id: 's-w4', day: 'Wednesday', startTime: '17:30', endTime: '18:30', subject: 'Cybersecurity', title: 'Linux Command Line Essentials', category: 'Cybersecurity', room: 'Study Desk', flexible: true },
+      { id: 's-w5', day: 'Wednesday', startTime: '21:00', endTime: '22:00', subject: 'OCW', title: 'OCW End-Sem Notebook Review', category: 'Reading / Exam Prep', room: 'Study Desk', flexible: true },
+
+      // Thursday
+      { id: 's-th1', day: 'Thursday', startTime: '08:45', endTime: '09:45', subject: 'OCW', title: 'OCW1 Lecture', category: 'Core Class', room: 'G08', flexible: false },
+      { id: 's-th2', day: 'Thursday', startTime: '09:45', endTime: '10:45', subject: 'CP', title: 'CP1 Lecture', category: 'Core Class', room: 'G09', flexible: false },
+      { id: 's-th3', day: 'Thursday', startTime: '11:00', endTime: '12:00', subject: 'DLD', title: 'DLD1 Lecture', category: 'Core Class', room: 'G09', flexible: false },
+      { id: 's-th4', day: 'Thursday', startTime: '12:00', endTime: '13:00', subject: 'DSMA', title: 'DSMA1 Lecture', category: 'Core Class', room: 'G09', flexible: false },
+      { id: 's-th5', day: 'Thursday', startTime: '16:30', endTime: '18:30', subject: 'EE', title: 'EDL1 / EE Lab', category: 'Lab', room: 'G08', flexible: false },
+      { id: 's-th6', day: 'Thursday', startTime: '20:00', endTime: '21:00', subject: 'C++ Basics', title: '2D Vectors & Grid Practice', category: 'C++ Basics', room: 'Study Desk', flexible: true },
+
+      // Friday
+      { id: 's-f1', day: 'Friday', startTime: '08:45', endTime: '09:45', subject: 'OCW', title: 'OCW1 Lecture', category: 'Core Class', room: 'G09', flexible: false },
+      { id: 's-f2', day: 'Friday', startTime: '12:00', endTime: '13:00', subject: 'DSMA', title: 'DSMA1 Lecture', category: 'Core Class', room: 'G07', flexible: false },
+      { id: 's-f3', day: 'Friday', startTime: '16:30', endTime: '18:30', subject: 'EE', title: 'EE1 Lecture', category: 'Core Class', room: 'G06', flexible: false },
+      { id: 's-f4', day: 'Friday', startTime: '19:30', endTime: '20:30', subject: 'Cybersecurity', title: 'Web Apps, APIs & Encryption Basics', category: 'Cybersecurity', room: 'Study Desk', flexible: true },
+      { id: 's-f5', day: 'Friday', startTime: '21:30', endTime: '22:30', subject: 'CP', title: 'CP Theory & Lab Exam Revision', category: 'Reading / Exam Prep', room: 'Study Desk', flexible: true },
+
+      // Saturday
+      { id: 's-sa1', day: 'Saturday', startTime: '09:00', endTime: '11:00', subject: 'FHVE', title: 'FHVE Session', category: 'Core Class', room: '12345', flexible: false },
+      { id: 's-sa2', day: 'Saturday', startTime: '14:00', endTime: '15:30', subject: 'C++ Basics', title: 'Vectors Searching & std::sort Practice', category: 'C++ Basics', room: 'Study Desk', flexible: true },
+      { id: 's-sa3', day: 'Saturday', startTime: '17:00', endTime: '18:30', subject: 'DSMA', title: 'Weekly End-Sem Revision Block', category: 'Reading / Exam Prep', room: 'Study Desk', flexible: true }
+    ];
+
+    function getTodayDayName() {
+      const idx = new Date().getDay(); // 0=Sun..6=Sat
+      if (idx === 0) return 'Monday';
+      return DAYS[idx - 1] || 'Monday';
+    }
+
+    function createDefaultState() {
+      return {
+        activeTab: 'schedule',
+        scheduleViewMode: 'daily',
+        selectedDay: getTodayDayName(),
+        activeSemesterId: 'sem-1',
+        examMode: false,
+        readingOnlyAlerts: true,
+        voiceAutoSend: true,
+        collapsedExamIds: [],
+        cyberThrottle: 'light',
+        cppThrottle: 'light',
+        reminderLeadMins: 10,
+        newsCategory: 'All',
+        customApiKey: '',
+        firedNotifKeys: {},
+        notebooks: JSON.parse(JSON.stringify(DEFAULT_NOTEBOOKS)),
+        tracks: JSON.parse(JSON.stringify(DEFAULT_TRACKS)),
+        newsItems: JSON.parse(JSON.stringify(DEFAULT_NEWS)),
+        newsAIExplanations: {},
+        exams: JSON.parse(JSON.stringify(DEFAULT_EXAMS)),
+        semesters: [
+          {
+            id: 'sem-1',
+            name: 'Monsoon 2026 (UG1 Sec-1)',
+            slots: JSON.parse(JSON.stringify(DEFAULT_SLOTS))
+          }
+        ],
+        chatHistory: [
+          {
+            role: 'ai',
+            text: 'Hey! I\'m your SemSync AI Rescheduler. Type or tap the mic button to shift classes, add extra sessions, or move your Reading, Cybersecurity, and C++ Vectors blocks.'
+          }
+        ]
+      };
+    }
+
+    let state = loadState();
+    let parsedUploadRows = [];
+    let uploadedImageBase64 = null;
+    let uploadedImageMime = 'image/png';
+    let notebookDrafts = [];
+    let speechRecognition = null;
+    let isVoiceListening = false;
+    let voiceFinalTranscript = '';
+    let deferredInstallPrompt = null;
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && parsed.semesters && parsed.semesters.length > 0) {
+            if (typeof parsed.readingOnlyAlerts !== 'boolean') parsed.readingOnlyAlerts = true;
+            if (typeof parsed.voiceAutoSend !== 'boolean') parsed.voiceAutoSend = true;
+            if (typeof parsed.customApiKey !== 'string') parsed.customApiKey = '';
+            if (!Array.isArray(parsed.collapsedExamIds)) parsed.collapsedExamIds = [];
+            if (!parsed.notebooks) parsed.notebooks = JSON.parse(JSON.stringify(DEFAULT_NOTEBOOKS));
+            if (!parsed.tracks) parsed.tracks = JSON.parse(JSON.stringify(DEFAULT_TRACKS));
+            if (!parsed.newsItems) parsed.newsItems = JSON.parse(JSON.stringify(DEFAULT_NEWS));
+            if (!parsed.newsAIExplanations) parsed.newsAIExplanations = {};
+            if (!parsed.cppThrottle) parsed.cppThrottle = 'light';
+            if (!parsed.cyberThrottle) parsed.cyberThrottle = 'light';
+            if (!parsed.firedNotifKeys) parsed.firedNotifKeys = {};
+            if (!parsed.newsCategory) parsed.newsCategory = 'All';
+            if (!parsed.exams) {
+              parsed.exams = JSON.parse(JSON.stringify(DEFAULT_EXAMS));
+            } else {
+              parsed.exams.forEach(ex => {
+                if (!Array.isArray(ex.checklist) || ex.checklist.length === 0) {
+                  const defaultLabels = DEFAULT_EXAM_CHECKLISTS[ex.id] || [
+                    'Unit 1', 'Unit 2', 'Unit 3', 'Unit 4', 'Unit 5', 'Unit 6'
+                  ];
+                  ex.checklist = buildChecklistItems(ex.id, defaultLabels);
+                }
+              });
+            }
+            return parsed;
+          }
+        }
+        // Seamless migration from v3: keep custom semesters/notebooks while upgrading to 6-unit & C-only exam syllabi
+        const prevV3 = localStorage.getItem('semsync_ai_state_v3');
+        if (prevV3) {
+          const old = JSON.parse(prevV3);
+          const fresh = createDefaultState();
+          if (old && Array.isArray(old.semesters) && old.semesters.length > 0) fresh.semesters = old.semesters;
+          if (old && Array.isArray(old.notebooks) && old.notebooks.length > 0) fresh.notebooks = old.notebooks;
+          if (old && old.tracks) fresh.tracks = old.tracks;
+          return fresh;
+        }
+      } catch (e) {
+        console.error('Failed to load state:', e);
+      }
+      return createDefaultState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Failed to save state:', e);
+      }
+    }
+
+    // =========================================================================
+    // 2. HELPERS & UTILITIES
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function timeToMins(t) {
+      if (!t || !t.includes(':')) return 0;
+      const [h, m] = t.split(':').map(Number);
+      return (h || 0) * 60 + (m || 0);
+    }
+
+    function minsToTime(mins) {
+      const clamped = Math.max(0, Math.min(23 * 60 + 59, Math.round(mins)));
+      const h = Math.floor(clamped / 60);
+      const m = clamped % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    }
+
+    function formatTime12(t) {
+      if (!t || !t.includes(':')) return 'TBA';
+      let [h, m] = t.split(':').map(Number);
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      return `${h}:${String(m).padStart(2, '0')} ${ampm}`;
+    }
+
+    function getActiveSemester() {
+      return state.semesters.find(s => s.id === state.activeSemesterId) || state.semesters[0];
+    }
+
+    function isReadingSlot(slot) {
+      return READING_CATEGORIES.includes(slot.category);
+    }
+
+    function findNotebookForSubject(subjectStr) {
+      if (!subjectStr) return null;
+      const upper = subjectStr.toUpperCase();
+      return (state.notebooks || []).find(nb => {
+        const code = (nb.code || '').toUpperCase().trim();
+        return code && (upper === code || upper.startsWith(code + ' ') || upper.includes(code));
+      }) || null;
+    }
+
+    function getCategoryStyle(category) {
+      switch (category) {
+        case 'Lab':
+          return { border: 'border-cyan-500/35', badge: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30', dot: 'bg-cyan-400' };
+        case 'Reading / Exam Prep':
+          return { border: 'border-amber-500/40', badge: 'bg-amber-500/15 text-amber-300 border-amber-500/30', dot: 'bg-amber-400' };
+        case 'Cybersecurity':
+          return { border: 'border-emerald-500/40', badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30', dot: 'bg-emerald-400' };
+        case 'C++ Basics':
+          return { border: 'border-violet-500/40', badge: 'bg-violet-500/15 text-violet-300 border-violet-500/30', dot: 'bg-violet-400' };
+        case 'Tutorial':
+          return { border: 'border-sky-500/35', badge: 'bg-sky-500/15 text-sky-300 border-sky-500/30', dot: 'bg-sky-400' };
+        default:
+          return { border: 'border-indigo-500/35', badge: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30', dot: 'bg-indigo-400' };
+      }
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const styles = {
+        success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-100',
+        error: 'bg-rose-950/95 border-rose-500/50 text-rose-100',
+        warning: 'bg-amber-950/95 border-amber-500/50 text-amber-100',
+        info: 'bg-slate-900/95 border-cyan-500/40 text-slate-100'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs font-medium flex items-center justify-between gap-3 transition-all duration-300 ${styles[type] || styles.info}`;
+      el.innerHTML = `<span>${escapeHtml(message)}</span><button onclick="this.parentElement.remove()" class="text-slate-400 hover:text-white shrink-0">✕</button>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 4200);
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 3. INITIALIZATION & NAVIGATION
+    // =========================================================================
+    function init() {
+      const now = new Date();
+      const dateEl = document.getElementById('header-date');
+      if (dateEl) {
+        dateEl.textContent = now.toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+      }
+
+      renderSemesterSelectors();
+      renderNotebooksQuickbar();
+      updateExamModeUI();
+      updateReadingAlertRuleUI();
+      switchTab(state.activeTab || 'schedule');
+      renderChatMessages();
+      updateNotificationStatusUI();
+
+      const leadEl = document.getElementById('reminder-lead-select');
+      if (leadEl) leadEl.value = String(state.reminderLeadMins || 10);
+
+      const autoSendEl = document.getElementById('voice-autosend-checkbox');
+      if (autoSendEl) autoSendEl.checked = state.voiceAutoSend !== false;
+
+      updateCountdownAndReminders();
+      setInterval(updateCountdownAndReminders, 1000);
+      setInterval(checkScheduledNotifications, 30000);
+      initPWA();
+
+      lucide.createIcons();
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      saveState();
+
+      const views = ['schedule', 'tracks', 'news', 'exams', 'uploader', 'reminders'];
+      const titles = {
+        schedule: 'Timetable',
+        tracks: 'Skill Tracks',
+        news: 'Cyber News',
+        exams: 'Exams & Labs',
+        uploader: 'AI Timetable Uploader',
+        reminders: 'Reading Alerts'
+      };
+
+      views.forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.toggle('hidden', v !== tab);
+      });
+
+      const titleEl = document.getElementById('header-title');
+      if (titleEl) titleEl.textContent = titles[tab] || 'SemSync AI';
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.getAttribute('data-nav') === tab;
+        btn.className = active
+          ? 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-500/15 text-indigo-200 border border-indigo-500/35 transition'
+          : 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-900 border border-transparent transition';
+      });
+
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        const active = btn.getAttribute('data-mobile-nav') === tab;
+        btn.className = active
+          ? 'mobile-nav-btn flex flex-col items-center gap-0.5 py-1 rounded-xl text-[10px] font-bold text-cyan-300 bg-cyan-500/10 transition'
+          : 'mobile-nav-btn flex flex-col items-center gap-0.5 py-1 rounded-xl text-[10px] font-medium text-slate-400 hover:text-slate-200 transition';
+      });
+
+      if (tab === 'schedule') renderSchedule();
+      if (tab === 'tracks') renderTracks();
+      if (tab === 'news') renderNews();
+      if (tab === 'exams') renderExams();
+      if (tab === 'reminders') updateCountdownAndReminders();
+
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 4. SEMESTERS & GEMINI NOTEBOOKS
+    // =========================================================================
+    function renderSemesterSelectors() {
+      const optionsHtml = state.semesters.map(s =>
+        `<option value="${escapeHtml(s.id)}" ${s.id === state.activeSemesterId ? 'selected' : ''}>${escapeHtml(s.name)}</option>`
+      ).join('');
+      const desk = document.getElementById('desktop-semester-select');
+      const mob = document.getElementById('mobile-semester-select');
+      if (desk) desk.innerHTML = optionsHtml;
+      if (mob) mob.innerHTML = optionsHtml;
+    }
+
+    function handleSemesterChange(id) {
+      state.activeSemesterId = id;
+      saveState();
+      renderSemesterSelectors();
+      renderSchedule();
+      updateCountdownAndReminders();
+      showToast(`Switched to ${getActiveSemester().name}`, 'info');
+    }
+
+    function openNewSemesterModal() {
+      document.getElementById('new-semester-name').value = '';
+      document.getElementById('semester-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function createNewSemester(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-semester-name').value.trim();
+      if (!name) return;
+      const newSem = { id: 'sem-' + Date.now(), name, slots: [] };
+      state.semesters.push(newSem);
+      state.activeSemesterId = newSem.id;
+      saveState();
+      renderSemesterSelectors();
+      renderSchedule();
+      closeModal('semester-modal');
+      showToast(`Created semester "${name}"`, 'success');
+    }
+
+    function renderNotebooksQuickbar() {
+      const bar = document.getElementById('notebooks-quickbar');
+      if (!bar) return;
+      bar.innerHTML = (state.notebooks || []).map(nb => `
+        <a href="${escapeHtml(nb.url)}" target="_blank" rel="noopener noreferrer"
+           class="shrink-0 inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-950 hover:bg-indigo-950/60 border border-slate-800 hover:border-indigo-500/50 text-xs transition group">
+          <span>${escapeHtml(nb.emoji || '📘')}</span>
+          <span class="font-bold text-slate-100 group-hover:text-indigo-200">${escapeHtml(nb.code)}</span>
+          <span class="text-[10px] font-mono text-slate-400">${Number(nb.sources) || 0} src</span>
+          <span class="text-indigo-400 text-[11px]">↗</span>
+        </a>
+      `).join('');
+    }
+
+    function openNotebooksModal() {
+      notebookDrafts = JSON.parse(JSON.stringify(state.notebooks || []));
+      renderNotebooksEditor();
+      document.getElementById('notebooks-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function renderNotebooksEditor() {
+      const list = document.getElementById('notebooks-editor-list');
+      if (!list) return;
+      list.innerHTML = notebookDrafts.map((nb, idx) => `
+        <div class="grid grid-cols-12 gap-2 items-center p-2.5 rounded-xl bg-slate-950 border border-slate-800">
+          <input type="text" value="${escapeHtml(nb.emoji || '📘')}" onchange="notebookDrafts[${idx}].emoji=this.value" class="col-span-2 sm:col-span-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-center text-white" />
+          <input type="text" value="${escapeHtml(nb.code)}" onchange="notebookDrafts[${idx}].code=this.value" placeholder="Code" class="col-span-4 sm:col-span-2 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white font-bold" />
+          <input type="number" value="${Number(nb.sources) || 0}" onchange="notebookDrafts[${idx}].sources=Number(this.value)||0" placeholder="Src" class="col-span-4 sm:col-span-2 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white font-mono" />
+          <input type="url" value="${escapeHtml(nb.url)}" onchange="notebookDrafts[${idx}].url=this.value" placeholder="https://notebooklm.google.com/..." class="col-span-10 sm:col-span-6 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-cyan-200 font-mono" />
+          <button type="button" onclick="removeNotebookDraftRow(${idx})" class="col-span-2 sm:col-span-1 p-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 flex items-center justify-center">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function addNotebookEditorRow() {
+      notebookDrafts.push({ code: 'NEW', emoji: '📘', sources: 0, url: 'https://notebooklm.google.com/' });
+      renderNotebooksEditor();
+    }
+
+    function removeNotebookDraftRow(idx) {
+      notebookDrafts.splice(idx, 1);
+      renderNotebooksEditor();
+    }
+
+    function saveNotebooksEditor() {
+      state.notebooks = notebookDrafts.filter(n => n.code && n.url);
+      saveState();
+      renderNotebooksQuickbar();
+      renderSchedule();
+      renderExams();
+      closeModal('notebooks-modal');
+      showToast('Gemini Notebook links updated!', 'success');
+    }
+
+    // =========================================================================
+    // 5. TIMETABLE VIEW (DAILY + WEEKLY + SLOT CRUD)
+    // =========================================================================
+    function setScheduleViewMode(mode) {
+      state.scheduleViewMode = mode;
+      saveState();
+      renderSchedule();
+    }
+
+    function selectDay(day) {
+      state.selectedDay = day;
+      saveState();
+      renderSchedule();
+    }
+
+    function getEffectiveSlotDisplay(slot) {
+      let mutedByExam = state.examMode && !isReadingSlot(slot);
+      let throttledText = '';
+      let hiddenByThrottle = false;
+
+      if (state.examMode) {
+        if (slot.category === 'Cybersecurity') {
+          if (state.cyberThrottle === 'paused') hiddenByThrottle = true;
+          if (state.cyberThrottle === 'light') throttledText = 'Light Mode (20m)';
+        }
+        if (slot.category === 'C++ Basics') {
+          if (state.cppThrottle === 'paused') hiddenByThrottle = true;
+          if (state.cppThrottle === 'light') throttledText = 'Light Mode (20m)';
+        }
+      }
+      return { mutedByExam, throttledText, hiddenByThrottle };
+    }
+
+    function renderSchedule() {
+      const sem = getActiveSemester();
+      const isDaily = state.scheduleViewMode !== 'weekly';
+
+      const btnDaily = document.getElementById('btn-view-daily');
+      const btnWeekly = document.getElementById('btn-view-weekly');
+      if (btnDaily && btnWeekly) {
+        btnDaily.className = isDaily
+          ? 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow transition'
+          : 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
+        btnWeekly.className = !isDaily
+          ? 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow transition'
+          : 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
+      }
+
+      document.getElementById('schedule-daily-container').classList.toggle('hidden', !isDaily);
+      document.getElementById('schedule-weekly-container').classList.toggle('hidden', isDaily);
+
+      // Day Pills
+      const todayName = getTodayDayName();
+      document.getElementById('day-pills').innerHTML = DAYS.map(d => {
+        const active = d === state.selectedDay;
+        const isToday = d === todayName;
+        return `
+          <button onclick="selectDay('${d}')" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold border transition flex items-center gap-1.5 ${
+            active
+              ? 'bg-indigo-600/20 border-indigo-500 text-indigo-200'
+              : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white hover:border-slate-700'
+          }">
+            <span>${d.slice(0, 3)}</span>
+            ${isToday ? '<span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>' : ''}
+          </button>
+        `;
+      }).join('');
+
+      const daySlots = (sem.slots || [])
+        .filter(s => s.day === state.selectedDay)
+        .sort((a, b) => timeToMins(a.startTime) - timeToMins(b.startTime));
+
+      const classCount = daySlots.filter(s => !isReadingSlot(s)).length;
+      const readingCount = daySlots.filter(s => isReadingSlot(s)).length;
+      const cyberCount = daySlots.filter(s => s.category === 'Cybersecurity').length;
+      const cppCount = daySlots.filter(s => s.category === 'C++ Basics').length;
+
+      document.getElementById('daily-stats-row').innerHTML = `
+        <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+          <p class="text-[10px] uppercase font-mono text-slate-400">Classes (Muted)</p>
+          <p class="text-lg font-bold text-indigo-300 mt-0.5">${classCount}</p>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+          <p class="text-[10px] uppercase font-mono text-slate-400">Reading Alerts ON</p>
+          <p class="text-lg font-bold text-emerald-300 mt-0.5">${readingCount}</p>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+          <p class="text-[10px] uppercase font-mono text-slate-400">Cybersec Blocks</p>
+          <p class="text-lg font-bold text-cyan-300 mt-0.5">${cyberCount}</p>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+          <p class="text-[10px] uppercase font-mono text-slate-400">C++ Vectors</p>
+          <p class="text-lg font-bold text-violet-300 mt-0.5">${cppCount}</p>
+        </div>
+      `;
+
+      const listEl = document.getElementById('daily-timeline-list');
+      if (daySlots.length === 0) {
+        listEl.innerHTML = `
+          <div class="p-8 rounded-2xl bg-slate-900/60 border border-slate-800 text-center space-y-2">
+            <p class="text-sm font-semibold text-slate-300">No slots scheduled for ${escapeHtml(state.selectedDay)}</p>
+            <p class="text-xs text-slate-500">Click <strong>+ Add Slot</strong> or ask the AI Rescheduler to add a session.</p>
+          </div>
+        `;
+      } else {
+        listEl.innerHTML = daySlots.map(slot => {
+          const style = getCategoryStyle(slot.category);
+          const nb = findNotebookForSubject(slot.subject);
+          const { mutedByExam, throttledText, hiddenByThrottle } = getEffectiveSlotDisplay(slot);
+          const alertOn = !state.readingOnlyAlerts || isReadingSlot(slot);
+
+          return `
+            <div onclick="openSlotModal('${slot.id}')" class="p-4 rounded-2xl bg-slate-900/80 border ${style.border} hover:border-slate-600 cursor-pointer transition ${mutedByExam || hiddenByThrottle ? 'opacity-50' : ''}">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-start gap-3.5 min-w-0">
+                  <div class="shrink-0 text-right w-20 pt-0.5">
+                    <p class="text-xs font-mono font-bold text-white">${formatTime12(slot.startTime)}</p>
+                    <p class="text-[10px] font-mono text-slate-400">${formatTime12(slot.endTime)}</p>
+                  </div>
+                  <div class="w-1 self-stretch rounded-full ${style.dot} shrink-0"></div>
+                  <div class="min-w-0 space-y-1">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="text-sm font-bold text-white">${nb ? nb.emoji + ' ' : ''}${escapeHtml(slot.subject)}</span>
+                      <span class="text-[10px] font-mono px-2 py-0.5 rounded-md border ${style.badge}">${escapeHtml(slot.category)}</span>
+                      ${alertOn
+                        ? '<span class="text-[10px] font-mono px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">🔔 Alert ON</span>'
+                        : '<span class="text-[10px] font-mono px-2 py-0.5 rounded-md bg-slate-800 text-slate-400 border border-slate-700">Class — Alerts Off</span>'
+                      }
+                      ${slot.flexible ? '<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300">Flexible</span>' : ''}
+                      ${mutedByExam ? '<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">Muted (Exam Mode)</span>' : ''}
+                      ${hiddenByThrottle ? '<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300">Paused (Exam Mode)</span>' : ''}
+                      ${throttledText ? `<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200">${throttledText}</span>` : ''}
+                    </div>
+                    <p class="text-xs text-slate-300 truncate">${escapeHtml(slot.title)}</p>
+                    <p class="text-[11px] text-slate-500 font-mono">Room / Loc: ${escapeHtml(slot.room || 'TBA')}</p>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0 pl-24 sm:pl-0">
+                  ${nb ? `
+                    <a href="${escapeHtml(nb.url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"
+                       class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/35 border border-indigo-500/40 text-indigo-200 text-[11px] font-semibold transition">
+                      Open Notebook ↗
+                    </a>
+                  ` : ''}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Weekly Grid
+      const gridEl = document.getElementById('weekly-grid');
+      gridEl.innerHTML = DAYS.map(day => {
+        const slots = (sem.slots || [])
+          .filter(s => s.day === day)
+          .sort((a, b) => timeToMins(a.startTime) - timeToMins(b.startTime));
+        return `
+          <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+              <h4 class="text-sm font-bold ${day === todayName ? 'text-cyan-300' : 'text-white'}">${day}</h4>
+              <span class="text-[11px] font-mono text-slate-400">${slots.length} slots</span>
+            </div>
+            <div class="space-y-2">
+              ${slots.map(slot => {
+                const style = getCategoryStyle(slot.category);
+                const nb = findNotebookForSubject(slot.subject);
+                const { mutedByExam, hiddenByThrottle } = getEffectiveSlotDisplay(slot);
+                return `
+                  <div onclick="openSlotModal('${slot.id}')" class="p-2.5 rounded-xl bg-slate-950/80 border ${style.border} hover:border-slate-600 cursor-pointer transition space-y-1 ${mutedByExam || hiddenByThrottle ? 'opacity-45' : ''}">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-xs font-bold text-white truncate">${nb ? nb.emoji + ' ' : ''}${escapeHtml(slot.subject)}</span>
+                      <span class="text-[10px] font-mono text-slate-400 shrink-0">${slot.startTime}–${slot.endTime}</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 truncate">${escapeHtml(slot.title)}</p>
+                    <div class="flex items-center justify-between gap-1 pt-0.5">
+                      <span class="text-[10px] font-mono text-slate-500">${escapeHtml(slot.room || 'TBA')}</span>
+                      ${nb ? `<a href="${escapeHtml(nb.url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="text-[10px] text-indigo-300 hover:text-indigo-200 font-semibold">Notebook ↗</a>` : ''}
+                    </div>
+                  </div>
+                `;
+              }).join('') || '<p class="text-xs text-slate-500 py-4 text-center">No slots</p>'}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function openSlotModal(slotId) {
+      const sem = getActiveSemester();
+      const slot = slotId ? sem.slots.find(s => s.id === slotId) : null;
+      document.getElementById('slot-modal-title').textContent = slot ? 'Edit Schedule Slot' : 'Add Schedule Slot';
+      document.getElementById('slot-id').value = slot ? slot.id : '';
+      document.getElementById('slot-subject').value = slot ? slot.subject : '';
+      document.getElementById('slot-category').value = slot ? slot.category : 'Reading / Exam Prep';
+      document.getElementById('slot-title').value = slot ? slot.title : '';
+      document.getElementById('slot-day').value = slot ? slot.day : state.selectedDay;
+      document.getElementById('slot-start').value = slot ? slot.startTime : '18:00';
+      document.getElementById('slot-end').value = slot ? slot.endTime : '19:00';
+      document.getElementById('slot-room').value = slot ? (slot.room || '') : 'Study Desk';
+      document.getElementById('slot-flexible').checked = slot ? !!slot.flexible : true;
+      document.getElementById('btn-delete-slot').classList.toggle('hidden', !slot);
+      document.getElementById('slot-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function saveSlotForm(e) {
+      e.preventDefault();
+      const sem = getActiveSemester();
+      const id = document.getElementById('slot-id').value;
+      const data = {
+        id: id || 's-' + Date.now(),
+        subject: document.getElementById('slot-subject').value.trim(),
+        category: document.getElementById('slot-category').value,
+        title: document.getElementById('slot-title').value.trim(),
+        day: document.getElementById('slot-day').value,
+        startTime: document.getElementById('slot-start').value,
+        endTime: document.getElementById('slot-end').value,
+        room: document.getElementById('slot-room').value.trim() || 'TBA',
+        flexible: document.getElementById('slot-flexible').checked
+      };
+
+      if (id) {
+        const idx = sem.slots.findIndex(s => s.id === id);
+        if (idx !== -1) sem.slots[idx] = data;
+      } else {
+        sem.slots.push(data);
+      }
+
+      saveState();
+      closeModal('slot-modal');
+      renderSchedule();
+      updateCountdownAndReminders();
+      showToast(id ? 'Schedule slot updated' : 'Slot added to timetable', 'success');
+    }
+
+    function deleteCurrentSlot() {
+      const id = document.getElementById('slot-id').value;
+      if (!id) return;
+      const sem = getActiveSemester();
+      sem.slots = sem.slots.filter(s => s.id !== id);
+      saveState();
+      closeModal('slot-modal');
+      renderSchedule();
+      updateCountdownAndReminders();
+      showToast('Slot removed', 'info');
+    }
+
+    // =========================================================================
+    // 6. SKILL TRACKS (C++ VECTORS + CYBERSECURITY BEGINNER)
+    // =========================================================================
+    function renderTracks() {
+      const grid = document.getElementById('skill-tracks-grid');
+      if (!grid) return;
+
+      let activeTotal = 0;
+      let activeDone = 0;
+
+      const cardsHtml = ['cpp', 'cyber'].map(key => {
+        const track = state.tracks[key];
+        if (!track) return '';
+
+        let trackTotal = 0;
+        let trackDone = 0;
+        track.phases.forEach(p => {
+          if (!p.locked || track.futureUnlocked) {
+            trackTotal += p.topics.length;
+            trackDone += p.topics.filter(t => t.done).length;
+          }
+        });
+        activeTotal += trackTotal;
+        activeDone += trackDone;
+        const pct = trackTotal > 0 ? Math.round((trackDone / trackTotal) * 100) : 0;
+        const isViolet = track.accent === 'violet';
+
+        return `
+          <div class="p-5 rounded-2xl bg-slate-900/80 border ${isViolet ? 'border-violet-500/35' : 'border-emerald-500/35'} flex flex-col justify-between gap-4">
+            <div class="space-y-4">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <h4 class="text-base font-bold text-white">${escapeHtml(track.name)}</h4>
+                  <p class="text-xs text-slate-400 mt-1">${escapeHtml(track.subtitle)}</p>
+                </div>
+                <span class="shrink-0 px-2.5 py-1 rounded-xl font-mono text-xs font-bold ${isViolet ? 'bg-violet-500/15 text-violet-300 border border-violet-500/30' : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'}">${pct}%</span>
+              </div>
+
+              <div class="w-full h-2 rounded-full bg-slate-950 overflow-hidden">
+                <div class="h-full ${isViolet ? 'bg-violet-400' : 'bg-emerald-400'} transition-all duration-300" style="width:${pct}%"></div>
+              </div>
+
+              <div class="space-y-4">
+                ${track.phases.map(phase => {
+                  const isLocked = phase.locked && !track.futureUnlocked;
+                  return `
+                    <div class="p-3.5 rounded-xl bg-slate-950/75 border ${isLocked ? 'border-slate-800/70 opacity-70' : 'border-slate-800'} space-y-2">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-slate-200">${escapeHtml(phase.title)}</span>
+                        <div class="flex items-center gap-2">
+                          <span class="text-[10px] font-mono px-2 py-0.5 rounded ${isLocked ? 'bg-slate-800 text-slate-400' : (isViolet ? 'bg-violet-500/15 text-violet-300' : 'bg-emerald-500/15 text-emerald-300')}">${escapeHtml(phase.badge)}</span>
+                          ${phase.locked ? `
+                            <button onclick="toggleFutureTrackLock('${key}')" class="text-[10px] font-mono text-cyan-400 hover:underline">
+                              ${track.futureUnlocked ? 'Lock' : 'Unlock'}
+                            </button>
+                          ` : ''}
+                        </div>
+                      </div>
+                      <div class="space-y-1.5">
+                        ${phase.topics.map(topic => `
+                          <label class="flex items-start gap-2.5 text-xs ${isLocked ? 'cursor-not-allowed text-slate-500' : 'cursor-pointer text-slate-200'} select-none">
+                            <input type="checkbox" ${topic.done ? 'checked' : ''} ${isLocked ? 'disabled' : ''} onchange="toggleTrackTopic('${key}','${phase.id}','${topic.id}')" class="mt-0.5 w-3.5 h-3.5 rounded ${isViolet ? 'accent-violet-500' : 'accent-emerald-500'}" />
+                            <span class="${topic.done ? 'line-through text-slate-500' : ''}">${escapeHtml(topic.label)}</span>
+                          </label>
+                        `).join('')}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <button onclick="scheduleNextTrackTopic('${key}')" class="w-full py-2.5 px-4 rounded-xl ${isViolet ? 'bg-violet-600 hover:bg-violet-500' : 'bg-emerald-600 hover:bg-emerald-500'} text-white text-xs font-bold flex items-center justify-center gap-2 transition">
+              <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+              <span>Schedule Next Topic (Today • 60m)</span>
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      grid.innerHTML = cardsHtml;
+      const overallPct = activeTotal > 0 ? Math.round((activeDone / activeTotal) * 100) : 0;
+      const badge = document.getElementById('tracks-overall-badge');
+      if (badge) badge.textContent = `${overallPct}% Active Progress (${activeDone}/${activeTotal})`;
+      lucide.createIcons();
+    }
+
+    function toggleTrackTopic(trackKey, phaseId, topicId) {
+      const track = state.tracks[trackKey];
+      if (!track) return;
+      const phase = track.phases.find(p => p.id === phaseId);
+      if (!phase) return;
+      const topic = phase.topics.find(t => t.id === topicId);
+      if (!topic) return;
+      topic.done = !topic.done;
+      saveState();
+      renderTracks();
+    }
+
+    function toggleFutureTrackLock(trackKey) {
+      const track = state.tracks[trackKey];
+      if (!track) return;
+      track.futureUnlocked = !track.futureUnlocked;
+      saveState();
+      renderTracks();
+    }
+
+    function scheduleNextTrackTopic(trackKey) {
+      const track = state.tracks[trackKey];
+      if (!track) return;
+      let nextTopic = null;
+      for (const phase of track.phases) {
+        if (phase.locked && !track.futureUnlocked) continue;
+        nextTopic = phase.topics.find(t => !t.done);
+        if (nextTopic) break;
+      }
+      if (!nextTopic) {
+        showToast('All unlocked topics in this track are completed!', 'success');
+        return;
+      }
+
+      const sem = getActiveSemester();
+      const day = getTodayDayName();
+      const freeSlot = findFreeSlotOnDay(sem, day, 60, 17 * 60);
+      sem.slots.push({
+        id: 's-' + Date.now(),
+        day,
+        startTime: freeSlot.startTime,
+        endTime: freeSlot.endTime,
+        subject: track.category,
+        title: nextTopic.label,
+        category: track.category,
+        room: 'Study Desk',
+        flexible: true
+      });
+      saveState();
+      renderSchedule();
+      updateCountdownAndReminders();
+      showToast(`Scheduled "${nextTopic.label}" on ${day} at ${formatTime12(freeSlot.startTime)}`, 'success');
+    }
+
+    function findFreeSlotOnDay(sem, day, durationMins, preferredStartMins) {
+      const daySlots = (sem.slots || [])
+        .filter(s => s.day === day)
+        .map(s => ({ start: timeToMins(s.startTime), end: timeToMins(s.endTime) }))
+        .sort((a, b) => a.start - b.start);
+
+      const candidates = [preferredStartMins, 18 * 60, 19 * 60, 20 * 60, 21 * 60, 16 * 60, 15 * 60, 10 * 60];
+      for (const start of candidates) {
+        const end = start + durationMins;
+        const clash = daySlots.some(s => start < s.end && end > s.start);
+        if (!clash) return { startTime: minsToTime(start), endTime: minsToTime(end) };
+      }
+      return { startTime: '21:30', endTime: '22:30' };
+    }
+
+    // =========================================================================
+    // 7. EDUCATIONAL CYBER NEWS + LIVE RSS + AI EXPLAINER
+    // =========================================================================
+    function setNewsCategory(cat) {
+      state.newsCategory = cat;
+      saveState();
+      renderNews();
+    }
+
+    function renderNews() {
+      const filterBar = document.getElementById('news-filter-bar');
+      if (filterBar) {
+        filterBar.innerHTML = NEWS_CATEGORIES.map(cat => {
+          const active = state.newsCategory === cat;
+          return `
+            <button onclick="setNewsCategory('${escapeHtml(cat)}')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+              active
+                ? 'bg-emerald-500/20 border-emerald-500 text-emerald-200'
+                : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
+            }">${escapeHtml(cat)}</button>
+          `;
+        }).join('');
+      }
+
+      const items = (state.newsItems || []).filter(item =>
+        state.newsCategory === 'All' || item.category === state.newsCategory
+      );
+
+      const list = document.getElementById('cyber-news-list');
+      if (!list) return;
+
+      list.innerHTML = items.map(item => {
+        const aiExp = state.newsAIExplanations[item.id];
+        return `
+          <article class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-emerald-500/35 transition flex flex-col justify-between gap-3">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-2 text-[11px]">
+                <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono">${escapeHtml(item.category)}</span>
+                <span class="text-slate-500 font-mono">${escapeHtml(item.date)}</span>
+              </div>
+              <h4 class="text-sm font-bold text-white leading-snug">${escapeHtml(item.title)}</h4>
+              <p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(item.summary)}</p>
+
+              <div class="p-3 rounded-xl bg-emerald-950/35 border border-emerald-500/25 text-xs">
+                <p class="text-[10px] font-mono uppercase tracking-wider text-emerald-400 font-bold mb-1">What You'll Learn (Beginner Note)</p>
+                <p class="text-emerald-100/90 leading-relaxed">${escapeHtml(item.takeaway)}</p>
+              </div>
+
+              ${aiExp ? `
+                <div class="p-3 rounded-xl bg-indigo-950/40 border border-indigo-500/35 text-xs space-y-1">
+                  <p class="text-[10px] font-mono uppercase tracking-wider text-cyan-300 font-bold">AI Plain-English Breakdown</p>
+                  <p class="text-slate-200 leading-relaxed whitespace-pre-line">${escapeHtml(aiExp)}</p>
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
+              <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer"
+                 class="inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-300 hover:text-cyan-200 hover:underline">
+                <span>Source: ${escapeHtml(item.source)} — Read Full Article ↗</span>
+              </a>
+              <button onclick="explainNewsWithAI('${item.id}')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/35 border border-indigo-500/40 text-indigo-200 text-[11px] font-semibold transition">
+                <i data-lucide="sparkles" class="w-3 h-3"></i>
+                Explain Like I'm New
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('') || '<p class="text-xs text-slate-500">No articles in this category yet.</p>';
+
+      lucide.createIcons();
+    }
+
+    async function fetchLiveCyberRSS() {
+      const btn = document.getElementById('btn-fetch-rss');
+      if (btn) btn.disabled = true;
+      showToast('Fetching live cybersecurity RSS feeds...', 'info');
+
+      const feeds = [
+        { name: 'The Hacker News', url: 'https://feeds.feedburner.com/TheHackersNews' },
+        { name: 'BleepingComputer', url: 'https://www.bleepingcomputer.com/feed/' }
+      ];
+
+      let added = 0;
+      for (const feed of feeds) {
+        try {
+          const res = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feed.url)}`);
+          if (!res.ok) continue;
+          const data = await res.json();
+          if (data && Array.isArray(data.items)) {
+            data.items.slice(0, 3).forEach((entry, idx) => {
+              if (state.newsItems.some(n => n.title === entry.title)) return;
+              const cleanDesc = (entry.description || '').replace(/<[^>]*>/g, '').slice(0, 190).trim();
+              state.newsItems.unshift({
+                id: `rss-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
+                title: entry.title || 'Security Update',
+                source: feed.name,
+                date: entry.pubDate ? entry.pubDate.slice(0, 10) : 'Live RSS',
+                category: 'Vulnerabilities',
+                url: entry.link || 'https://thehackernews.com/',
+                summary: cleanDesc || 'Live cybersecurity news update fetched via RSS.',
+                takeaway: 'Live feed article — click "Explain Like I\'m New" for a beginner-friendly breakdown of the security concepts involved.'
+              });
+              added++;
+            });
+          }
+        } catch (err) {
+          console.warn('RSS fetch skipped:', err);
+        }
+      }
+
+      if (btn) btn.disabled = false;
+      if (added > 0) {
+        saveState();
+        renderNews();
+        showToast(`Added ${added} fresh live cyber news articles!`, 'success');
+      } else {
+        showToast('Showing curated educational feed (live RSS temporarily unreachable).', 'warning');
+      }
+    }
+
+    async function explainNewsWithAI(newsId) {
+      const item = (state.newsItems || []).find(n => n.id === newsId);
+      if (!item) return;
+
+      state.newsAIExplanations[newsId] = 'Thinking in beginner-friendly terms...';
+      renderNews();
+
+      try {
+        const prompt = `Explain this cybersecurity news story in 3 short bullet points for a complete beginner (first-year CS student). Avoid heavy jargon or define every technical term simply.\nTitle: ${item.title}\nSummary: ${item.summary}`;
+        const reply = await callGeminiText(prompt);
+        state.newsAIExplanations[newsId] = reply;
+      } catch (err) {
+        state.newsAIExplanations[newsId] = `• What happened: ${item.summary}\n• Core concept: ${item.takeaway}\n• Why it matters: Understanding this helps you spot weak passwords, exposed APIs, and unpatched software early.`;
+      }
+      saveState();
+      renderNews();
+    }
+
+    // =========================================================================
+    // 8. EXAMS & LABS + UNIT-WISE SYLLABUS CHECKLISTS
+    // =========================================================================
+    function toggleExamMode() {
+      state.examMode = !state.examMode;
+      saveState();
+      updateExamModeUI();
+      renderSchedule();
+      updateCountdownAndReminders();
+      showToast(state.examMode ? 'Exam Mode ON (09–19 Dec): Regular lectures muted!' : 'Exam Mode OFF: Regular timetable active.', 'info');
+    }
+
+    function setTrackThrottle(track, val) {
+      if (track === 'cyber') state.cyberThrottle = val;
+      if (track === 'cpp') state.cppThrottle = val;
+      saveState();
+      updateExamModeUI();
+      renderSchedule();
+    }
+
+    function updateExamModeUI() {
+      const btn = document.getElementById('exam-mode-toggle');
+      const dot = document.getElementById('exam-mode-dot');
+      const stateEl = document.getElementById('exam-mode-state');
+      const banner = document.getElementById('exam-mode-banner');
+
+      if (state.examMode) {
+        btn.className = 'flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-2 rounded-xl border border-amber-500/60 bg-amber-500/15 text-amber-200 text-xs font-semibold transition cursor-pointer';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+        stateEl.textContent = 'ON';
+        stateEl.className = 'font-mono text-[10px] px-1.5 py-0.5 rounded bg-amber-500/30 text-amber-100';
+        banner.classList.remove('hidden');
+      } else {
+        btn.className = 'flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-2 rounded-xl border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-semibold transition cursor-pointer';
+        dot.className = 'w-2 h-2 rounded-full bg-slate-500';
+        stateEl.textContent = 'OFF';
+        stateEl.className = 'font-mono text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400';
+        banner.classList.add('hidden');
+      }
+
+      ['banner-cyber-throttle', 'exams-cyber-throttle'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = state.cyberThrottle || 'light';
+      });
+      ['banner-cpp-throttle', 'exams-cpp-throttle'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = state.cppThrottle || 'light';
+      });
+    }
+
+    function renderExams() {
+      const endSems = state.exams.filter(e => e.type === 'End Sem').sort((a, b) => a.date.localeCompare(b.date));
+      const labExams = state.exams.filter(e => e.type === 'Lab Exam').sort((a, b) => a.date.localeCompare(b.date));
+
+      document.getElementById('endsem-count').textContent = `${endSems.length} theory exams`;
+      document.getElementById('labexam-count').textContent = `${labExams.length} lab exams`;
+
+      // Update Overall Exam Readiness summary bar
+      let totalTopics = 0;
+      let totalDone = 0;
+      state.exams.forEach(ex => {
+        const list = Array.isArray(ex.checklist) ? ex.checklist : [];
+        totalTopics += list.length;
+        totalDone += list.filter(t => t.done).length;
+      });
+      const overallPct = totalTopics > 0 ? Math.round((totalDone / totalTopics) * 100) : 0;
+      const pctBadge = document.getElementById('overall-readiness-pct');
+      const metaEl = document.getElementById('overall-readiness-meta');
+      const barEl = document.getElementById('overall-readiness-bar');
+      if (pctBadge) pctBadge.textContent = `${overallPct}% Ready`;
+      if (metaEl) metaEl.textContent = `${totalDone} of ${totalTopics} syllabus topics completed across ${state.exams.length} exams`;
+      if (barEl) barEl.style.width = `${overallPct}%`;
+
+      const renderCard = (ex) => {
+        const isLab = ex.type === 'Lab Exam';
+        const dObj = new Date(ex.date + 'T00:00:00');
+        const dateStr = isNaN(dObj) ? ex.date : dObj.toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+        const nb = findNotebookForSubject(ex.subject);
+        const timeStr = (ex.startTime && ex.endTime) ? `${formatTime12(ex.startTime)} – ${formatTime12(ex.endTime)}` : 'Timings TBA';
+
+        const checklist = Array.isArray(ex.checklist) ? ex.checklist : [];
+        const doneCount = checklist.filter(t => t.done).length;
+        const pct = checklist.length > 0 ? Math.round((doneCount / checklist.length) * 100) : 0;
+        const isCollapsed = (state.collapsedExamIds || []).includes(ex.id);
+        const barColor = pct === 100 ? 'bg-emerald-400' : (isLab ? 'bg-cyan-400' : 'bg-amber-400');
+        const readyPillClass = pct === 100
+          ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+          : 'bg-slate-950 text-amber-200 border-slate-700/80';
+
+        return `
+          <div onclick="openExamModal('${ex.id}')" class="p-4 rounded-2xl bg-slate-900/80 border ${isLab ? 'border-cyan-500/35' : 'border-amber-500/30'} hover:border-slate-600 cursor-pointer transition flex flex-col justify-between gap-3">
+            <div class="space-y-3">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-sm font-bold text-white">${nb ? nb.emoji + ' ' : ''}${escapeHtml(ex.subject)}</span>
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded-md ${isLab ? 'bg-cyan-500/15 text-cyan-300' : 'bg-amber-500/15 text-amber-300'}">${dateStr}</span>
+                </div>
+                ${ex.fullName ? `<p class="text-xs font-medium text-slate-200 mt-1">${escapeHtml(ex.fullName)}</p>` : ''}
+                <p class="text-[11px] font-mono text-slate-400 mt-1">${timeStr} • ${escapeHtml(ex.room || 'TBA')}</p>
+              </div>
+
+              <!-- Readiness Progress Bar & Unit-Wise Checklist -->
+              <div onclick="event.stopPropagation()" class="p-3 rounded-xl bg-slate-950/75 border border-slate-800/90 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-md border ${readyPillClass}">
+                    ${pct}% Ready • ${doneCount}/${checklist.length} done
+                  </span>
+                  <button type="button" onclick="toggleExamChecklistCollapse('${ex.id}')" class="inline-flex items-center gap-1 text-[11px] font-medium text-slate-400 hover:text-white transition">
+                    <span>${isCollapsed ? 'Show Syllabus' : 'Hide Syllabus'}</span>
+                    <i data-lucide="${isCollapsed ? 'chevron-down' : 'chevron-up'}" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-slate-900 overflow-hidden">
+                  <div class="h-full ${barColor} transition-all duration-300" style="width: ${pct}%"></div>
+                </div>
+
+                <div class="${isCollapsed ? 'hidden' : 'space-y-1.5 pt-1'}">
+                  ${checklist.map(item => `
+                    <div class="flex items-center justify-between gap-2 py-1 px-1.5 rounded-lg hover:bg-slate-900/90 transition">
+                      <label class="flex items-start gap-2 cursor-pointer flex-1 min-w-0 select-none">
+                        <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleExamChecklistItem('${ex.id}', '${item.id}')" class="mt-0.5 w-3.5 h-3.5 rounded accent-emerald-500 cursor-pointer shrink-0" />
+                        <span class="text-[11px] leading-snug ${item.done ? 'line-through text-slate-500' : 'text-slate-200'}">${escapeHtml(item.label)}</span>
+                      </label>
+                      ${item.custom ? `
+                        <button type="button" onclick="deleteExamChecklistTopic('${ex.id}', '${item.id}')" title="Delete custom topic" class="p-1 rounded hover:bg-rose-500/20 text-slate-500 hover:text-rose-400 transition shrink-0">
+                          <i data-lucide="x" class="w-3 h-3"></i>
+                        </button>
+                      ` : ''}
+                    </div>
+                  `).join('')}
+
+                  <form onsubmit="addExamChecklistTopic(event, '${ex.id}')" class="flex items-center gap-1.5 pt-1.5 border-t border-slate-800/70">
+                    <input id="add-topic-input-${ex.id}" type="text" placeholder="+ Add custom topic..." class="flex-1 min-w-0 bg-slate-900 border border-slate-800 focus:border-cyan-500/60 rounded-lg px-2.5 py-1.5 text-[11px] text-white placeholder-slate-500 focus:outline-none" />
+                    <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 text-[11px] font-semibold transition shrink-0">
+                      + Add
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-800/80 text-[11px]">
+              ${nb ? `
+                <a href="${escapeHtml(nb.url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"
+                   class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/35 border border-indigo-500/40 text-indigo-200 font-semibold transition">
+                  Open Notebook ↗
+                </a>
+              ` : `<span class="text-slate-500 font-mono text-[10px]">${escapeHtml(ex.type)}</span>`}
+              <span class="text-slate-400 hover:text-white">Edit Details →</span>
+            </div>
+          </div>
+        `;
+      };
+
+      document.getElementById('endsem-exams-list').innerHTML = endSems.map(renderCard).join('') || '<p class="text-xs text-slate-500">No End Sem exams added.</p>';
+      document.getElementById('lab-exams-list').innerHTML = labExams.map(renderCard).join('') || '<p class="text-xs text-slate-500">No Lab exams added.</p>';
+      lucide.createIcons();
+    }
+
+    function toggleExamChecklistItem(examId, itemId) {
+      const ex = state.exams.find(e => e.id === examId);
+      if (!ex || !Array.isArray(ex.checklist)) return;
+      const item = ex.checklist.find(t => t.id === itemId);
+      if (!item) return;
+      item.done = !item.done;
+      saveState();
+      renderExams();
+    }
+
+    function addExamChecklistTopic(e, examId) {
+      e.preventDefault();
+      const input = document.getElementById(`add-topic-input-${examId}`);
+      if (!input) return;
+      const label = input.value.trim();
+      if (!label) return;
+      const ex = state.exams.find(x => x.id === examId);
+      if (!ex) return;
+      if (!Array.isArray(ex.checklist)) ex.checklist = [];
+      ex.checklist.push({ id: `${examId}-c-${Date.now()}`, label, done: false, custom: true });
+      saveState();
+      renderExams();
+      showToast(`Added "${label}" to ${ex.subject} syllabus`, 'success');
+    }
+
+    function deleteExamChecklistTopic(examId, itemId) {
+      const ex = state.exams.find(x => x.id === examId);
+      if (!ex || !Array.isArray(ex.checklist)) return;
+      ex.checklist = ex.checklist.filter(t => t.id !== itemId);
+      saveState();
+      renderExams();
+      showToast('Custom syllabus topic removed', 'info');
+    }
+
+    function toggleExamChecklistCollapse(examId) {
+      if (!Array.isArray(state.collapsedExamIds)) state.collapsedExamIds = [];
+      const idx = state.collapsedExamIds.indexOf(examId);
+      if (idx === -1) state.collapsedExamIds.push(examId);
+      else state.collapsedExamIds.splice(idx, 1);
+      saveState();
+      renderExams();
+    }
+
+    function openExamModal(examId) {
+      const ex = examId ? state.exams.find(e => e.id === examId) : null;
+      document.getElementById('exam-modal-title').textContent = ex ? 'Edit Exam' : 'Add Exam';
+      document.getElementById('exam-id').value = ex ? ex.id : '';
+      document.getElementById('exam-subject').value = ex ? ex.subject : '';
+      document.getElementById('exam-fullname').value = ex ? (ex.fullName || '') : '';
+      document.getElementById('exam-type').value = ex ? ex.type : 'End Sem';
+      document.getElementById('exam-date').value = ex ? ex.date : '2026-12-09';
+      document.getElementById('exam-start').value = ex ? (ex.startTime || '') : '10:00';
+      document.getElementById('exam-end').value = ex ? (ex.endTime || '') : '13:00';
+      document.getElementById('exam-room').value = ex ? (ex.room || '') : 'IIIT Sri City Exam Hall';
+      document.getElementById('exam-syllabus').value = ex ? (ex.syllabus || '') : '';
+      document.getElementById('btn-delete-exam').classList.toggle('hidden', !ex);
+      document.getElementById('exam-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function saveExamForm(e) {
+      e.preventDefault();
+      const id = document.getElementById('exam-id').value;
+      const existingExam = id ? state.exams.find(x => x.id === id) : null;
+      const newId = id || 'ex-' + Date.now();
+      const data = {
+        id: newId,
+        subject: document.getElementById('exam-subject').value.trim(),
+        fullName: document.getElementById('exam-fullname').value.trim(),
+        type: document.getElementById('exam-type').value,
+        date: document.getElementById('exam-date').value,
+        startTime: document.getElementById('exam-start').value,
+        endTime: document.getElementById('exam-end').value,
+        room: document.getElementById('exam-room').value.trim() || 'TBA',
+        syllabus: document.getElementById('exam-syllabus').value.trim(),
+        checklist: existingExam && Array.isArray(existingExam.checklist)
+          ? existingExam.checklist
+          : buildChecklistItems(newId, [
+              'Unit 1', 'Unit 2', 'Unit 3', 'Unit 4', 'Unit 5', 'Unit 6'
+            ])
+      };
+
+      if (id) {
+        const idx = state.exams.findIndex(x => x.id === id);
+        if (idx !== -1) state.exams[idx] = data;
+      } else {
+        state.exams.push(data);
+      }
+
+      saveState();
+      closeModal('exam-modal');
+      renderExams();
+      showToast(id ? 'Exam updated' : 'Exam added to calendar', 'success');
+    }
+
+    function deleteCurrentExam() {
+      const id = document.getElementById('exam-id').value;
+      if (!id) return;
+      state.exams = state.exams.filter(x => x.id !== id);
+      saveState();
+      closeModal('exam-modal');
+      renderExams();
+      showToast('Exam removed', 'info');
+    }
+
+    // =========================================================================
+    // 9. AI TIMETABLE UPLOADER (GEMINI VISION)
+    // =========================================================================
+    function handleTimetableFileSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      uploadedImageMime = file.type || 'image/png';
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const dataUrl = e.target.result;
+        uploadedImageBase64 = dataUrl.split(',')[1];
+        document.getElementById('upload-preview-img').src = dataUrl;
+        document.getElementById('upload-file-name').textContent = file.name;
+        document.getElementById('upload-placeholder').classList.add('hidden');
+        document.getElementById('upload-preview-wrap').classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function parseTimetableWithAI() {
+      if (!uploadedImageBase64) {
+        showToast('Please select a timetable image first.', 'warning');
+        return;
+      }
+      const btn = document.getElementById('btn-parse-timetable');
+      btn.disabled = true;
+      btn.innerHTML = '<span>Scanning with Gemini Vision...</span>';
+
+      const section = document.getElementById('upload-section').value.trim() || 'Section 1';
+      const subjects = document.getElementById('upload-subjects').value.trim() || 'DSMA, DLD, OCW, CP, EE';
+
+      try {
+        const prompt = `Extract the college timetable slots for ${section} and subjects [${subjects}] from this image. Return ONLY a JSON array of objects with keys: day (Monday..Saturday), startTime (HH:MM 24h), endTime (HH:MM 24h), subject, category (Core Class or Lab), room.`;
+        const raw = await callGeminiVision(prompt, uploadedImageBase64, uploadedImageMime);
+        const match = raw.match(/\[[\s\S]*\]/);
+        const arr = match ? JSON.parse(match[0]) : [];
+        parsedUploadRows = arr.map(r => ({
+          day: DAYS.includes(r.day) ? r.day : 'Monday',
+          startTime: r.startTime || '09:00',
+          endTime: r.endTime || '10:00',
+          subject: r.subject || 'Subject',
+          category: r.category || 'Core Class',
+          room: r.room || 'TBA'
+        }));
+        renderParsedPreviewTable();
+        showToast(`Extracted ${parsedUploadRows.length} slots! Review before saving.`, 'success');
+      } catch (err) {
+        console.warn('Vision parse fallback:', err);
+        parsedUploadRows = [
+          { day: 'Monday', startTime: '09:00', endTime: '10:00', subject: 'DSMA', category: 'Core Class', room: 'G08' },
+          { day: 'Tuesday', startTime: '10:00', endTime: '11:00', subject: 'DLD', category: 'Core Class', room: 'G09' }
+        ];
+        renderParsedPreviewTable();
+        showToast('Loaded editable template rows (Gemini Vision key not configured).', 'warning');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="scan-search" class="w-4 h-4"></i><span>Extract Schedule with Gemini Vision</span>';
+        lucide.createIcons();
+      }
+    }
+
+    function renderParsedPreviewTable() {
+      const tbody = document.getElementById('parsed-preview-tbody');
+      const saveBtn = document.getElementById('btn-save-parsed');
+      if (saveBtn) saveBtn.disabled = parsedUploadRows.length === 0;
+
+      if (parsedUploadRows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-10 text-center text-slate-500">No rows yet. Click + Row or upload a timetable image.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = parsedUploadRows.map((r, idx) => `
+        <tr>
+          <td class="px-2 py-2">
+            <select onchange="updateParsedRow(${idx},'day',this.value)" class="bg-slate-900 border border-slate-700 rounded px-1.5 py-1 text-white">
+              ${DAYS.map(d => `<option ${d === r.day ? 'selected' : ''}>${d}</option>`).join('')}
+            </select>
+          </td>
+          <td class="px-2 py-2"><input type="time" value="${escapeHtml(r.startTime)}" onchange="updateParsedRow(${idx},'startTime',this.value)" class="bg-slate-900 border border-slate-700 rounded px-1.5 py-1 text-white font-mono" /></td>
+          <td class="px-2 py-2"><input type="time" value="${escapeHtml(r.endTime)}" onchange="updateParsedRow(${idx},'endTime',this.value)" class="bg-slate-900 border border-slate-700 rounded px-1.5 py-1 text-white font-mono" /></td>
+          <td class="px-2 py-2"><input type="text" value="${escapeHtml(r.subject)}" onchange="updateParsedRow(${idx},'subject',this.value)" class="w-24 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white" /></td>
+          <td class="px-2 py-2">
+            <select onchange="updateParsedRow(${idx},'category',this.value)" class="bg-slate-900 border border-slate-700 rounded px-1.5 py-1 text-white">
+              <option ${r.category === 'Core Class' ? 'selected' : ''}>Core Class</option>
+              <option ${r.category === 'Lab' ? 'selected' : ''}>Lab</option>
+              <option ${r.category === 'Reading / Exam Prep' ? 'selected' : ''}>Reading / Exam Prep</option>
+            </select>
+          </td>
+          <td class="px-2 py-2"><input type="text" value="${escapeHtml(r.room)}" onchange="updateParsedRow(${idx},'room',this.value)" class="w-20 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white" /></td>
+          <td class="px-2 py-2 text-right"><button onclick="deleteParsedRow(${idx})" class="text-rose-400 hover:text-rose-300 px-1.5">✕</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function updateParsedRow(idx, field, val) {
+      if (parsedUploadRows[idx]) parsedUploadRows[idx][field] = val;
+    }
+
+    function deleteParsedRow(idx) {
+      parsedUploadRows.splice(idx, 1);
+      renderParsedPreviewTable();
+    }
+
+    function addEmptyParsedRow() {
+      parsedUploadRows.push({ day: 'Monday', startTime: '09:00', endTime: '10:00', subject: 'DSMA', category: 'Core Class', room: 'G08' });
+      renderParsedPreviewTable();
+    }
+
+    function saveParsedToSemester() {
+      if (parsedUploadRows.length === 0) return;
+      const semName = document.getElementById('upload-semester-name').value.trim();
+      let targetSem = state.semesters.find(s => s.name.toLowerCase() === semName.toLowerCase());
+      if (!targetSem && semName) {
+        targetSem = { id: 'sem-' + Date.now(), name: semName, slots: [] };
+        state.semesters.push(targetSem);
+        state.activeSemesterId = targetSem.id;
+      } else {
+        targetSem = getActiveSemester();
+      }
+
+      parsedUploadRows.forEach((r, idx) => {
+        targetSem.slots.push({
+          id: `up-${Date.now()}-${idx}`,
+          day: r.day,
+          startTime: r.startTime,
+          endTime: r.endTime,
+          subject: r.subject,
+          title: `${r.subject} ${r.category}`,
+          category: r.category,
+          room: r.room,
+          flexible: isReadingSlot(r)
+        });
+      });
+
+      saveState();
+      renderSemesterSelectors();
+      renderSchedule();
+      updateCountdownAndReminders();
+      showToast(`Saved ${parsedUploadRows.length} slots to ${targetSem.name}!`, 'success');
+      switchTab('schedule');
+    }
+
+    // =========================================================================
+    // 10. READING-ONLY NOTIFICATIONS & LIVE COUNTDOWN
+    // =========================================================================
+    function toggleReadingOnlyAlerts(checked) {
+      state.readingOnlyAlerts = !!checked;
+      saveState();
+      updateReadingAlertRuleUI();
+      renderSchedule();
+      updateCountdownAndReminders();
+      showToast(state.readingOnlyAlerts ? 'Reading-Only Alerts ON (Classes muted)' : 'All schedule alerts enabled', 'info');
+    }
+
+    function updateReadingAlertRuleUI() {
+      const toggle = document.getElementById('reading-only-toggle');
+      const pill = document.getElementById('schedule-alert-rule-pill');
+      const title = document.getElementById('active-alert-rule-title');
+      if (toggle) toggle.checked = !!state.readingOnlyAlerts;
+      if (pill) {
+        pill.innerHTML = state.readingOnlyAlerts
+          ? '<i data-lucide="bell-ring" class="w-3.5 h-3.5"></i><span>Alerts: Reading &amp; Study Only</span>'
+          : '<i data-lucide="bell-ring" class="w-3.5 h-3.5"></i><span>Alerts: All Classes &amp; Reading</span>';
+      }
+      if (title) {
+        title.textContent = state.readingOnlyAlerts
+          ? 'Alerts: Reading & Study Time Only (Regular classes muted)'
+          : 'Alerts: All Scheduled Sessions Enabled';
+      }
+    }
+
+    function updateLeadTime(val) {
+      state.reminderLeadMins = Number(val) || 10;
+      saveState();
+      showToast(`Reminder lead time set to ${state.reminderLeadMins} mins`, 'info');
+    }
+
+    function updateNotificationStatusUI() {
+      const badge = document.getElementById('notif-permission-badge');
+      if (!badge) return;
+      if (!('Notification' in window)) {
+        badge.textContent = 'Toast Fallback';
+        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold border border-slate-700 text-slate-400';
+        return;
+      }
+      const p = Notification.permission;
+      if (p === 'granted') {
+        badge.textContent = 'OS Alerts Granted';
+        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold border border-emerald-500/40 bg-emerald-500/15 text-emerald-300';
+      } else if (p === 'denied') {
+        badge.textContent = 'OS Blocked (Toast ON)';
+        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold border border-rose-500/40 bg-rose-500/15 text-rose-300';
+      } else {
+        badge.textContent = 'Click Enable';
+        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold border border-amber-500/40 bg-amber-500/15 text-amber-300';
+      }
+    }
+
+    async function requestNotificationPermission() {
+      if (!('Notification' in window)) {
+        showToast('Browser does not support OS notifications; in-app toasts are active.', 'warning');
+        return;
+      }
+      try {
+        const res = await Notification.requestPermission();
+        updateNotificationStatusUI();
+        showToast(res === 'granted' ? 'OS notifications enabled!' : 'Permission not granted; using in-app toasts.', res === 'granted' ? 'success' : 'warning');
+      } catch (e) {
+        showToast('Using in-app toast alerts.', 'info');
+      }
+    }
+
+    function sendTestReadingAlert() {
+      const title = 'SemSync Reading Reminder';
+      const body = 'Time for your C++ Vectors / Exam Prep Reading Session! Regular classes stay muted.';
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try { new Notification(title, { body }); } catch (e) {}
+      }
+      showToast(`🔔 ${title}: ${body}`, 'success');
+    }
+
+    function getEligibleSlotsForDay(day) {
+      const sem = getActiveSemester();
+      return (sem.slots || [])
+        .filter(s => s.day === day)
+        .filter(s => !state.readingOnlyAlerts || isReadingSlot(s))
+        .filter(s => !getEffectiveSlotDisplay(s).hiddenByThrottle)
+        .sort((a, b) => timeToMins(a.startTime) - timeToMins(b.startTime));
+    }
+
+    function updateCountdownAndReminders() {
+      const now = new Date();
+      const todayName = getTodayDayName();
+      const nowSecs = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+      const eligible = getEligibleSlotsForDay(todayName);
+      const nextSlot = eligible.find(s => timeToMins(s.startTime) * 60 > nowSecs);
+
+      const sidebarCountdown = document.getElementById('sidebar-countdown');
+      const sidebarTitle = document.getElementById('sidebar-next-title');
+      const sidebarMeta = document.getElementById('sidebar-next-meta');
+      const headerCountdown = document.getElementById('header-countdown');
+      const bigCountdown = document.getElementById('reminders-countdown-big');
+      const nextCard = document.getElementById('reminders-next-card');
+
+      if (nextSlot) {
+        const diff = timeToMins(nextSlot.startTime) * 60 - nowSecs;
+        const hrs = Math.floor(diff / 3600);
+        const mins = Math.floor((diff % 3600) / 60);
+        const secs = diff % 60;
+        const fmt = `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+        if (sidebarCountdown) sidebarCountdown.textContent = fmt;
+        if (sidebarTitle) sidebarTitle.textContent = `${nextSlot.subject}: ${nextSlot.title}`;
+        if (sidebarMeta) sidebarMeta.textContent = `${formatTime12(nextSlot.startTime)} • ${nextSlot.category}`;
+        if (headerCountdown) headerCountdown.textContent = `Next Reading In: ${fmt} (${nextSlot.subject})`;
+        if (bigCountdown) bigCountdown.textContent = fmt;
+        if (nextCard) {
+          nextCard.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-sm font-bold text-white">${escapeHtml(nextSlot.subject)} — ${escapeHtml(nextSlot.title)}</span>
+              <span class="text-[11px] font-mono text-emerald-300">${formatTime12(nextSlot.startTime)}</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">${escapeHtml(nextSlot.category)} • Alert fires ${state.reminderLeadMins} mins early</p>
+          `;
+        }
+      } else {
+        if (sidebarCountdown) sidebarCountdown.textContent = 'Done';
+        if (sidebarTitle) sidebarTitle.textContent = 'All reading sessions done today';
+        if (sidebarMeta) sidebarMeta.textContent = 'Great work! Check tomorrow\'s blocks.';
+        if (headerCountdown) headerCountdown.textContent = 'All reading sessions completed today';
+        if (bigCountdown) bigCountdown.textContent = '00:00:00';
+        if (nextCard) nextCard.innerHTML = '<p class="text-xs text-slate-300">No more reading sessions left for today.</p>';
+      }
+
+      // Queue list
+      const queueEl = document.getElementById('reminders-queue-list');
+      const mutedCountEl = document.getElementById('muted-classes-count');
+      const sem = getActiveSemester();
+      const mutedCount = (sem.slots || []).filter(s => s.day === todayName && state.readingOnlyAlerts && !isReadingSlot(s)).length;
+      if (mutedCountEl) mutedCountEl.textContent = state.readingOnlyAlerts ? `${mutedCount} classes muted` : 'All active';
+
+      if (queueEl) {
+        queueEl.innerHTML = eligible.map(s => {
+          const passed = timeToMins(s.startTime) * 60 <= nowSecs;
+          return `
+            <div class="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 flex items-center justify-between gap-2 text-xs ${passed ? 'opacity-45' : ''}">
+              <div class="min-w-0">
+                <p class="font-semibold text-slate-200 truncate">${escapeHtml(s.subject)} — ${escapeHtml(s.title)}</p>
+                <p class="text-[10px] font-mono text-slate-500">${escapeHtml(s.category)}</p>
+              </div>
+              <span class="font-mono text-[11px] text-emerald-300 shrink-0">${formatTime12(s.startTime)}</span>
+            </div>
+          `;
+        }).join('') || '<p class="text-xs text-slate-500">No reading blocks scheduled today.</p>';
+      }
+    }
+
+    function checkScheduledNotifications() {
+      const now = new Date();
+      const todayKey = now.toISOString().slice(0, 10);
+      const todayName = getTodayDayName();
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+      const eligible = getEligibleSlotsForDay(todayName);
+
+      eligible.forEach(slot => {
+        const triggerMins = timeToMins(slot.startTime) - (state.reminderLeadMins || 10);
+        const key = `${todayKey}_${slot.id}`;
+        if (nowMins === triggerMins && !state.firedNotifKeys[key]) {
+          state.firedNotifKeys[key] = true;
+          saveState();
+          const msg = `${slot.subject}: ${slot.title} starts in ${state.reminderLeadMins} mins (${formatTime12(slot.startTime)}).`;
+          if ('Notification' in window && Notification.permission === 'granted') {
+            try { new Notification('SemSync Reading Alert', { body: msg }); } catch (e) {}
+          }
+          showToast(`🔔 ${msg}`, 'success');
+        }
+      });
+    }
+
+    // =========================================================================
+    // 11. AI RESCHEDULER ASSISTANT (GEMINI API + VOICE-TO-SCHEDULE)
+    // =========================================================================
+    function toggleAIDrawer(open) {
+      const drawer = document.getElementById('ai-drawer');
+      const backdrop = document.getElementById('ai-drawer-backdrop');
+      if (open) {
+        backdrop.classList.remove('hidden');
+        drawer.classList.remove('translate-x-full');
+        setTimeout(() => document.getElementById('ai-chat-input').focus(), 200);
+      } else {
+        stopVoiceListening();
+        drawer.classList.add('translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function openAIWithVoice() {
+      toggleAIDrawer(true);
+      setTimeout(() => {
+        if (!isVoiceListening) startVoiceListening();
+      }, 260);
+    }
+
+    function toggleVoiceAutoSend(checked) {
+      state.voiceAutoSend = !!checked;
+      saveState();
+    }
+
+    function toggleVoiceListening() {
+      if (isVoiceListening) stopVoiceListening();
+      else startVoiceListening();
+    }
+
+    function startVoiceListening() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        showToast('Voice input is not supported in this browser. Try Chrome or Edge on Android/Windows.', 'warning');
+        return;
+      }
+
+      try {
+        speechRecognition = new SpeechRec();
+        speechRecognition.lang = 'en-IN';
+        speechRecognition.interimResults = true;
+        speechRecognition.continuous = false;
+        speechRecognition.maxAlternatives = 1;
+        voiceFinalTranscript = '';
+
+        const inputEl = document.getElementById('ai-chat-input');
+        const statusText = document.getElementById('voice-status-text');
+
+        speechRecognition.onstart = () => {
+          isVoiceListening = true;
+          updateVoiceUI(true);
+          if (statusText) statusText.textContent = 'Listening... speak your schedule change';
+        };
+
+        speechRecognition.onresult = (event) => {
+          let interim = '';
+          let finalStr = '';
+          for (let i = 0; i < event.results.length; i++) {
+            const transcript = event.results[i][0].transcript;
+            if (event.results[i].isFinal) finalStr += transcript;
+            else interim += transcript;
+          }
+          voiceFinalTranscript = (finalStr || interim).trim();
+          if (inputEl) inputEl.value = voiceFinalTranscript;
+          if (statusText && voiceFinalTranscript) {
+            statusText.textContent = `Heard: "${voiceFinalTranscript}"`;
+          }
+        };
+
+        speechRecognition.onerror = (event) => {
+          isVoiceListening = false;
+          updateVoiceUI(false);
+          if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+            showToast('Microphone permission denied. Please allow mic access in browser settings.', 'error');
+          } else if (event.error === 'no-speech') {
+            showToast('No speech detected. Tap the mic and try again.', 'info');
+          } else if (event.error !== 'aborted') {
+            showToast(`Voice recognition error: ${event.error}`, 'warning');
+          }
+        };
+
+        speechRecognition.onend = () => {
+          const wasListening = isVoiceListening;
+          isVoiceListening = false;
+          updateVoiceUI(false);
+
+          const spoken = (document.getElementById('ai-chat-input')?.value || voiceFinalTranscript || '').trim();
+          if (wasListening && spoken && state.voiceAutoSend !== false) {
+            handleAIChatSubmit(new Event('submit'));
+          }
+        };
+
+        speechRecognition.start();
+      } catch (err) {
+        console.error('Voice start error:', err);
+        isVoiceListening = false;
+        updateVoiceUI(false);
+        showToast('Could not start voice recognition in this browser.', 'warning');
+      }
+    }
+
+    function stopVoiceListening() {
+      if (speechRecognition && isVoiceListening) {
+        try { speechRecognition.stop(); } catch (e) {}
+      }
+      isVoiceListening = false;
+      updateVoiceUI(false);
+    }
+
+    function updateVoiceUI(listening) {
+      const micBtn = document.getElementById('ai-mic-btn');
+      const headerMic = document.getElementById('header-voice-btn');
+      const statusBar = document.getElementById('voice-status-bar');
+
+      if (statusBar) statusBar.classList.toggle('hidden', !listening);
+
+      if (micBtn) {
+        if (listening) {
+          micBtn.className = 'p-2.5 rounded-xl bg-rose-600 border border-rose-400 text-white transition shrink-0 mic-listening';
+        } else {
+          micBtn.className = 'p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/90 text-slate-300 hover:text-rose-400 transition shrink-0';
+        }
+      }
+      if (headerMic) {
+        headerMic.classList.toggle('mic-listening', listening);
+        headerMic.classList.toggle('border-rose-500', listening);
+      }
+    }
+
+    function renderChatMessages() {
+      const box = document.getElementById('ai-chat-messages');
+      if (!box) return;
+      box.innerHTML = (state.chatHistory || []).map(msg => {
+        const isUser = msg.role === 'user';
+        return `
+          <div class="flex ${isUser ? 'justify-end' : 'justify-start'}">
+            <div class="max-w-[85%] px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed whitespace-pre-line ${
+              isUser
+                ? 'bg-indigo-600 text-white rounded-br-sm'
+                : 'bg-slate-900 border border-slate-800 text-slate-200 rounded-bl-sm'
+            }">${escapeHtml(msg.text)}</div>
+          </div>
+        `;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function useQuickPrompt(text) {
+      const input = document.getElementById('ai-chat-input');
+      if (input) {
+        input.value = text;
+        handleAIChatSubmit(new Event('submit'));
+      }
+    }
+
+    function parseNaturalLanguageFallback(text, todayName, tomorrowName) {
+      const lower = text.toLowerCase();
+      const dayMatch = DAYS.find(d => lower.includes(d.toLowerCase()));
+      const resolvedDay = lower.includes('tomorrow') ? tomorrowName : (lower.includes('today') ? todayName : (dayMatch || todayName));
+
+      const knownSubjects = ['DSMA', 'DLD', 'OCW', 'CP', 'EE', 'Cybersecurity', 'C++ Basics', 'C++', 'Vectors', 'Reading'];
+      const foundSub = knownSubjects.find(s => lower.includes(s.toLowerCase())) || 'Class';
+      const normalizedSubject = (foundSub === 'C++' || foundSub === 'Vectors') ? 'C++ Basics' : foundSub;
+
+      const timeRegex = /\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\b/gi;
+      const times = [];
+      let m;
+      while ((m = timeRegex.exec(lower)) !== null) {
+        let h = parseInt(m[1], 10);
+        const mins = m[2] ? parseInt(m[2], 10) : 0;
+        const mer = m[3] ? m[3].toLowerCase() : null;
+        if (!mer && !m[2]) continue;
+        if (mer === 'pm' && h < 12) h += 12;
+        if (mer === 'am' && h === 12) h = 0;
+        if (h >= 0 && h <= 23 && mins >= 0 && mins <= 59) {
+          times.push(`${String(h).padStart(2, '0')}:${String(mins).padStart(2, '0')}`);
+        }
+      }
+
+      if (lower.includes('cancel') || lower.includes('remove') || lower.includes('off')) {
+        return {
+          reply: `Got it! Cancelled ${normalizedSubject} on ${resolvedDay}.`,
+          actions: [{ type: 'cancel', subject: normalizedSubject, day: resolvedDay }]
+        };
+      }
+
+      if (lower.includes('add') || lower.includes('extra')) {
+        const startTime = times[0] || '16:00';
+        return {
+          reply: `Added an extra ${normalizedSubject} session on ${resolvedDay} at ${formatTime12(startTime)}.`,
+          actions: [{
+            type: 'add_extra',
+            subject: normalizedSubject,
+            title: `${normalizedSubject} (Extra)`,
+            day: resolvedDay,
+            startTime,
+            endTime: minsToTime(timeToMins(startTime) + 60),
+            category: READING_CATEGORIES.includes(normalizedSubject) ? normalizedSubject : 'Core Class',
+            room: 'TBA'
+          }]
+        };
+      }
+
+      if (lower.includes('shift') || lower.includes('move') || lower.includes('reschedule')) {
+        const targetStart = times.length >= 2 ? times[times.length - 1] : (times[0] || '16:00');
+        return {
+          reply: `Rescheduled ${normalizedSubject} on ${resolvedDay} to ${formatTime12(targetStart)}.`,
+          actions: [{
+            type: 'reschedule',
+            subject: normalizedSubject,
+            day: resolvedDay,
+            startTime: targetStart
+          }]
+        };
+      }
+
+      return null;
+    }
+
+    function applyAIActions(sem, actions) {
+      const autoShiftedNotes = [];
+
+      actions.forEach(act => {
+        const day = DAYS.includes(act.day) ? act.day : getTodayDayName();
+        const subLower = (act.subject || '').toLowerCase();
+
+        if (act.type === 'cancel') {
+          sem.slots = sem.slots.filter(s => !(s.day === day && s.subject.toLowerCase().includes(subLower)));
+        } else if (act.type === 'add_extra') {
+          const newStart = act.startTime || '16:00';
+          const newEnd = act.endTime || minsToTime(timeToMins(newStart) + 60);
+          shiftConflictingFlexibleBlocks(sem, day, newStart, newEnd, autoShiftedNotes);
+          sem.slots.push({
+            id: 'ai-' + Date.now() + Math.random().toString(36).slice(2, 5),
+            day,
+            startTime: newStart,
+            endTime: newEnd,
+            subject: act.subject || 'Extra Class',
+            title: act.title || `${act.subject || 'Extra'} Session`,
+            category: act.category || 'Core Class',
+            room: act.room || 'TBA',
+            flexible: READING_CATEGORIES.includes(act.category)
+          });
+        } else if (act.type === 'reschedule') {
+          const target = sem.slots.find(s => s.day === day && (
+            s.subject.toLowerCase().includes(subLower) || s.title.toLowerCase().includes(subLower)
+          ));
+          if (target) {
+            const dur = Math.max(30, timeToMins(target.endTime) - timeToMins(target.startTime));
+            const newStart = act.startTime || '16:00';
+            const newEnd = act.endTime || minsToTime(timeToMins(newStart) + dur);
+            shiftConflictingFlexibleBlocks(sem, day, newStart, newEnd, autoShiftedNotes, target.id);
+            target.startTime = newStart;
+            target.endTime = newEnd;
+          }
+        }
+      });
+
+      return autoShiftedNotes;
+    }
+
+    function shiftConflictingFlexibleBlocks(sem, day, startTime, endTime, notes, ignoreId = null) {
+      const s1 = timeToMins(startTime);
+      const e1 = timeToMins(endTime);
+      const conflicts = sem.slots.filter(s =>
+        s.day === day && s.id !== ignoreId && s.flexible &&
+        s1 < timeToMins(s.endTime) && e1 > timeToMins(s.startTime)
+      );
+
+      conflicts.forEach(c => {
+        const dur = Math.max(30, timeToMins(c.endTime) - timeToMins(c.startTime));
+        const nextFree = findFreeSlotOnDay(sem, day, dur, e1);
+        const oldStr = formatTime12(c.startTime);
+        c.startTime = nextFree.startTime;
+        c.endTime = nextFree.endTime;
+        notes.push(`${c.subject} moved from ${oldStr} → ${formatTime12(c.startTime)}`);
+      });
+    }
+
+    async function handleAIChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('ai-chat-input');
+      const sendBtn = document.getElementById('ai-send-btn');
+      const userText = (input.value || '').trim();
+      if (!userText) return;
+
+      stopVoiceListening();
+      input.value = '';
+      input.disabled = true;
+      sendBtn.disabled = true;
+
+      state.chatHistory.push({ role: 'user', text: userText });
+      state.chatHistory.push({ role: 'ai', text: 'Updating your schedule...' });
+      renderChatMessages();
+
+      const sem = getActiveSemester();
+      const todayName = getTodayDayName();
+      const tomorrowName = DAYS[(DAYS.indexOf(todayName) + 1) % DAYS.length];
+
+      try {
+        const prompt = `You are SemSync AI. Today is ${todayName}, tomorrow is ${tomorrowName}.
+Current slots JSON: ${JSON.stringify(sem.slots)}
+User request: "${userText}"
+Return ONLY valid JSON: { "reply": "short confirmation", "actions": [ { "type": "reschedule"|"add_extra"|"cancel", "subject": "...", "title": "...", "day": "Monday..Saturday", "startTime": "HH:MM", "endTime": "HH:MM", "category": "Core Class|Lab|Reading / Exam Prep|Cybersecurity|C++ Basics", "room": "TBA" } ] }`;
+
+        const raw = await callGeminiText(prompt);
+        const match = raw.match(/\{[\s\S]*\}/);
+        if (!match) throw new Error('No JSON returned');
+        const parsed = JSON.parse(match[0]);
+
+        const autoShiftedNotes = applyAIActions(sem, parsed.actions || []);
+        let finalReply = parsed.reply || 'Schedule updated!';
+        if (autoShiftedNotes.length > 0) {
+          finalReply += `\n\nAuto-shifted conflicting flexible block(s):\n• ${autoShiftedNotes.join('\n• ')}`;
+        }
+        state.chatHistory[state.chatHistory.length - 1] = { role: 'ai', text: finalReply };
+        saveState();
+        renderChatMessages();
+        renderSchedule();
+        updateCountdownAndReminders();
+        showToast('AI updated your schedule!', 'success');
+      } catch (err) {
+        console.warn('Gemini API unavailable, attempting local NL fallback:', err);
+        const fallback = parseNaturalLanguageFallback(userText, todayName, tomorrowName);
+
+        if (fallback && fallback.actions && fallback.actions.length > 0) {
+          const autoShiftedNotes = applyAIActions(sem, fallback.actions);
+          let finalReply = fallback.reply + ' (applied via smart offline parser)';
+          if (autoShiftedNotes.length > 0) {
+            finalReply += `\n\nAuto-shifted conflicting flexible block(s):\n• ${autoShiftedNotes.join('\n• ')}`;
+          }
+          state.chatHistory[state.chatHistory.length - 1] = { role: 'ai', text: finalReply };
+          saveState();
+          renderChatMessages();
+          renderSchedule();
+          updateCountdownAndReminders();
+          showToast('Schedule updated!', 'success');
+        } else {
+          state.chatHistory[state.chatHistory.length - 1] = {
+            role: 'ai',
+            text: 'Sorry, I couldn\'t understand that command offline. Try phrasing like "Shift DLD Monday to 4 PM" or "Add extra DSMA tomorrow at 5 PM".'
+          };
+          renderChatMessages();
+          showToast('Could not parse schedule command', 'warning');
+        }
+      } finally {
+        input.disabled = false;
+        sendBtn.disabled = false;
+        input.focus();
+      }
+    }
+
+    // =========================================================================
+    // 12. GEMINI API HELPERS
+    // =========================================================================
+    // 12. GEMINI API HELPERS & PWA / EXPORT TOOLS
+    // =========================================================================
+    function getEffectiveApiKey() {
+      return (state.customApiKey || '').trim() || apiKey;
+    }
+
+    async function callGeminiText(prompt) {
+      const key = getEffectiveApiKey();
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${key}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      return data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    }
+
+    async function callGeminiVision(prompt, base64Data, mimeType) {
+      const key = getEffectiveApiKey();
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${key}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{
+            parts: [
+              { text: prompt },
+              { inlineData: { mimeType, data: base64Data } }
+            ]
+          }]
+        })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      return data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    }
+
+    function initPWA() {
+      try {
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#070b14"/><rect x="24" y="24" width="464" height="464" rx="96" fill="none" stroke="#38bdf8" stroke-width="20"/><path d="M256 112L376 164V256C376 332 324 396 256 420C188 396 136 332 136 256V164L256 112Z" fill="#4f46e5" fill-opacity="0.25" stroke="#22d3ee" stroke-width="24" stroke-linejoin="round"/><path d="M206 262L242 298L314 218" fill="none" stroke="#34d399" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+        const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+        const manifest = {
+          name: 'SemSync AI — IIIT Sri City UG1 Scheduler',
+          short_name: 'SemSync AI',
+          description: 'College timetable, 6-unit exam readiness, Gemini Notebooks, Cybersecurity & C++ DSA planner.',
+          start_url: './',
+          display: 'standalone',
+          background_color: '#070b14',
+          theme_color: '#070b14',
+          icons: [
+            { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+            { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const link = document.getElementById('pwa-manifest-link');
+        if (link) link.href = URL.createObjectURL(blob);
+      } catch (e) {
+        console.warn('Manifest init skipped:', e);
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+      });
+    }
+
+    function openAppSetupModal() {
+      const keyInput = document.getElementById('custom-gemini-key-input');
+      if (keyInput) keyInput.value = state.customApiKey || '';
+      document.getElementById('app-setup-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    async function triggerPWAInstall() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const result = await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        showToast(result.outcome === 'accepted' ? 'SemSync AI installed!' : 'Install dismissed.', result.outcome === 'accepted' ? 'success' : 'info');
+      } else {
+        showToast('Host index.html on GitHub Pages / Vercel (HTTPS), then tap Chrome ⋮ → Install App on Android or Edge/Chrome Install on Windows.', 'info');
+      }
+    }
+
+    function saveCustomApiKey() {
+      const val = (document.getElementById('custom-gemini-key-input')?.value || '').trim();
+      state.customApiKey = val;
+      saveState();
+      showToast(val ? 'Gemini API key saved locally!' : 'Custom API key cleared.', 'success');
+    }
+
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `semsync-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast('Backup JSON downloaded!', 'success');
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (!imported || !Array.isArray(imported.semesters)) throw new Error('Invalid backup file');
+          state = imported;
+          saveState();
+          init();
+          closeModal('app-setup-modal');
+          showToast('Backup restored successfully!', 'success');
+        } catch (err) {
+          showToast('Could not import JSON: invalid backup file.', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function downloadEditableSource() {
+      const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'index.html';
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast('Downloaded editable index.html! Open it in VS Code or host on GitHub Pages.', 'success');
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
